@@ -124,6 +124,40 @@
     rows.forEach((r) => { if (!g.sources.includes(r[3])) g.sources.push(r[3]); });
   });
 
+  // ---------- India street prices: monthly snapshots (newest last) ----------
+  // Each month, append one entry. Values: lowest new-card listing on GPUPrix India on the date shown.
+  // s = GPUPrix page slug; oos = cheapest listing was out of stock (kept for history, excluded from picks).
+  D.IN_HISTORY = [
+    { month: "2026-11", checked: "2026-11-29", prices: {
+      "rtx-5090": { v: 845000, d: "2026-11-29", s: "geforce-rtx-5090", note: "Listings vary widely; check the retailer" },
+      "rtx-5080": { v: 233809, d: "2026-11-29", s: "geforce-rtx-5080" },
+      "rtx-5070-ti": { v: 169500, d: "2026-11-29", s: "geforce-rtx-5070-ti" },
+      "rtx-5070": { v: 108000, d: "2026-11-29", s: "geforce-rtx-5070" },
+      "rtx-5060-ti": { v: 99600, d: "2026-11-29", s: "geforce-rtx-5060-ti-16gb", note: "16 GB. The 8 GB version was ₹61,900." },
+      "rtx-5060": { v: 55900, d: "2026-11-28", s: "geforce-rtx-5060" },
+      "rtx-5050": { v: 49000, d: "2026-11-28", s: "geforce-rtx-5050" },
+      "rx-9070-xt": { v: 107500, d: "2026-11-29", s: "radeon-rx-9070-xt" },
+      "rx-9070": { v: 89900, d: "2026-11-29", s: "radeon-rx-9070" },
+      "rx-9070-gre": { v: 69950, d: "2026-11-29", s: "radeon-rx-9070-gre", note: "Stock was patchy; check the retailer" },
+      "rx-9060-xt": { v: 56319, d: "2026-11-28", s: "radeon-rx-9060-xt-16gb", note: "16 GB. The 8 GB version was ₹58,999." },
+      "arc-b580": { v: 37895, d: "2026-11-29", s: "arc-b580", note: "Out of stock at this price", oos: true },
+      "arc-b570": { v: 39990, d: "2026-11-23", s: "arc-b570" }
+    } }
+  ];
+  (function () {
+    const latest = D.IN_HISTORY[D.IN_HISTORY.length - 1];
+    Object.entries(latest.prices).forEach(([id, r]) => {
+      const g = byId(id); if (!g) return;
+      const key = "s-gpx-" + id;
+      D.SOURCES[key] = { t: `GPUPrix India — ${g.name} price tracker (retrieved ${r.d})`, u: `https://gpuprix.com/india/gpus/${r.s}` };
+      g.street = (g.street || []).filter((x) => x.c !== "IN");
+      g.street.unshift({ c: "IN", v: r.v, date: r.d, src: key, note: r.note, oos: !!r.oos });
+      if (!g.sources.includes(key)) g.sources.push(key);
+    });
+  })();
+  // Email alerts: set to the Buttondown username once the newsletter exists (empty = hide the signup form).
+  D.NEWSLETTER = "";
+
   // ---------- Verification status ----------
   // "checked": date the core specs were last compared against an official vendor page or a sourced spec table.
   const CHECKED = "2026-11-21";

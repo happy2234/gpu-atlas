@@ -88,7 +88,7 @@
       <div class="home-hero">
         <h1>Compare every GPU from NVIDIA, AMD, Intel and Apple</h1>
         <p class="lead">Spec sheets checked against official sources, launch prices in ${D.COUNTRIES.length} countries next to today's street prices, and a finder that picks a card for your budget.</p>
-        <div class="home-actions"><a class="btn primary" href="${SUF_DIR("gpu-finder/")}">Find my GPU</a><a class="btn" href="#compare">Compare GPUs</a><a class="btn" href="${SUF_DIR("guides/")}">Buying guides</a></div>
+        <div class="home-actions"><a class="btn primary" href="${SUF_DIR("gpu-finder/")}">Find my GPU</a><a class="btn" href="#compare">Compare GPUs</a><a class="btn" href="${SUF_DIR("best-gpu-india/")}">Best GPU by budget (India)</a></div>
         <div class="home-meta"><span>${LIST.length} products</span><span>Updated ${esc(D.updated)}</span><a href="${SUF_DIR("about/")}">How this data is compiled</a></div>
       </div>
       <div class="recent"><h2>Recently launched</h2><div class="devs">${recent().map((g) => `<a class="dev" href="${page(g.id)}"><time>${esc(fmtDate(g.launch))}</time><p><strong>${esc(g.name)}.</strong> ${esc(blurb(g))}</p></a>`).join("")}</div></div>
