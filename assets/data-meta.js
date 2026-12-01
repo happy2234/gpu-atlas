@@ -28,6 +28,7 @@
     "p-9060xt-uk": { t: "OC3D — RX 9060 XT UK MSRPs", u: "https://overclock3d.net/news/gpu-displays/is-amds-msrp-real-amd-rx-9060-xt-pricing-rundown/" },
     "s-pcg": { t: "PC Gamer — Graphics card price watch (retrieved 21 Nov 2026)", u: "https://www.pcgamer.com/cheap-graphics-card-deals-today-uk" },
     "s-pcg-bf": { t: "PC Gamer — Black Friday graphics card deals, best GPU prices in the US and UK (retrieved 27 Nov 2026)", u: "https://www.pcgamer.com/black-friday-graphics-card-deals/" },
+    "s-pcg-cm": { t: "PC Gamer — Most popular Cyber Monday PC gaming deals, cheapest GPUs (retrieved 1 Dec 2026)", u: "https://www.pcgamer.com/hardware/live/news/most-popular-cyber-monday-deals-2026-live/" },
     "s-th": { t: "Tech Insider — Tom's Hardware GPU price tracker snapshot (3 Nov 2026)", u: "https://tech-insider.org/?p=52610" },
     "s-au": { t: "Glukhov — RTX 5090 and 5080 prices in Australia (29 Oct 2026)", u: "https://www.glukhov.org/ko/hardware/gpu/rtx-5090-price-australia/" },
     "s-ca": { t: "GPU Prix — RTX 5090 price history in Canada (22 Oct 2026)", u: "https://gpuprix.com/gpus/geforce-rtx-5090?show=listings" },
@@ -103,17 +104,17 @@
   // ---------- Reported street prices (dated snapshots) ----------
   // Lowest new-card price reported by the named source on the given date. Not live.
   const S = {
-    "rtx-5090": [["US", 6800, "2026-11-26", "s-pcg-bf"], ["AU", 12249, "2026-10-29", "s-au", "Average of cheapest in-stock listings"], ["CA", 10101, "2026-10-22", "s-ca", "Lowest tracked listing"], ["JP", 999800, "2026-11-15", "s-jp", "Akihabara listing, mid-November"]],
-    "rtx-5080": [["US", 1950, "2026-11-26", "s-pcg-bf"], ["GB", 1515, "2026-11-26", "s-pcg-bf"], ["AU", 2832, "2026-10-29", "s-au", "Average of cheapest in-stock listings"]],
-    "rtx-5070-ti": [["US", 1400, "2026-11-26", "s-pcg-bf"], ["GB", 1250, "2026-11-26", "s-pcg-bf"]],
-    "rtx-5070": [["US", 900, "2026-11-26", "s-pcg-bf"], ["GB", 750, "2026-11-26", "s-pcg-bf"]],
-    "rtx-5060-ti": [["US", 780, "2026-11-26", "s-pcg-bf", "16 GB"], ["GB", 660, "2026-11-26", "s-pcg-bf", "16 GB"]],
-    "rtx-5060": [["US", 440, "2026-11-26", "s-pcg-bf"], ["GB", 425, "2026-11-26", "s-pcg-bf"]],
-    "rtx-5050": [["US", 399, "2026-11-26", "s-pcg-bf"], ["GB", 370, "2026-11-26", "s-pcg-bf"]],
-    "rx-9070-xt": [["US", 960, "2026-11-26", "s-pcg-bf"], ["GB", 860, "2026-11-26", "s-pcg-bf"]],
-    "rx-9070": [["US", 723, "2026-11-26", "s-pcg-bf"], ["GB", 750, "2026-11-26", "s-pcg-bf"]],
-    "rx-9070-gre": [["US", 619, "2026-11-26", "s-pcg-bf"], ["GB", 620, "2026-11-26", "s-pcg-bf"]],
-    "rx-9060-xt": [["US", 710, "2026-11-26", "s-pcg-bf", "16 GB"], ["GB", 600, "2026-11-26", "s-pcg-bf", "16 GB"]],
+    "rtx-5090": [["US", 6500, "2026-12-01", "s-pcg-cm"], ["AU", 12249, "2026-10-29", "s-au", "Average of cheapest in-stock listings"], ["CA", 10101, "2026-10-22", "s-ca", "Lowest tracked listing"], ["JP", 999800, "2026-11-15", "s-jp", "Akihabara listing, mid-November"]],
+    "rtx-5080": [["US", 2120, "2026-12-01", "s-pcg-cm"], ["GB", 1515, "2026-11-26", "s-pcg-bf"], ["AU", 2832, "2026-10-29", "s-au", "Average of cheapest in-stock listings"]],
+    "rtx-5070-ti": [["US", 1413, "2026-12-01", "s-pcg-cm"], ["GB", 1250, "2026-11-26", "s-pcg-bf"]],
+    "rtx-5070": [["US", 900, "2026-12-01", "s-pcg-cm"], ["GB", 750, "2026-11-26", "s-pcg-bf"]],
+    "rtx-5060-ti": [["US", 780, "2026-12-01", "s-pcg-cm", "16 GB"], ["GB", 660, "2026-11-26", "s-pcg-bf", "16 GB"]],
+    "rtx-5060": [["US", 440, "2026-12-01", "s-pcg-cm"], ["GB", 425, "2026-11-26", "s-pcg-bf"]],
+    "rtx-5050": [["US", 399, "2026-12-01", "s-pcg-cm"], ["GB", 370, "2026-11-26", "s-pcg-bf"]],
+    "rx-9070-xt": [["US", 980, "2026-12-01", "s-pcg-cm"], ["GB", 860, "2026-11-26", "s-pcg-bf"]],
+    "rx-9070": [["US", 900, "2026-12-01", "s-pcg-cm"], ["GB", 750, "2026-11-26", "s-pcg-bf"]],
+    "rx-9070-gre": [["US", 700, "2026-12-01", "s-pcg-cm"], ["GB", 620, "2026-11-26", "s-pcg-bf"]],
+    "rx-9060-xt": [["US", 480, "2026-12-01", "s-pcg-cm", "16 GB"], ["GB", 600, "2026-11-26", "s-pcg-bf", "16 GB"]],
     "rx-7600": [["US", 389, "2026-11-03", "s-th"]],
     "arc-b580": [["US", 310, "2026-11-21", "s-pcg"], ["GB", 500, "2026-11-26", "s-pcg-bf"]],
     "arc-b570": [["US", 280, "2026-11-26", "s-pcg-bf"], ["GB", 300, "2026-11-26", "s-pcg-bf"]]
@@ -142,6 +143,21 @@
       "rx-9060-xt": { v: 56319, d: "2026-11-28", s: "radeon-rx-9060-xt-16gb", note: "16 GB. The 8 GB version was ₹58,999." },
       "arc-b580": { v: 37895, d: "2026-11-29", s: "arc-b580", note: "Out of stock at this price", oos: true },
       "arc-b570": { v: 39990, d: "2026-11-23", s: "arc-b570" }
+    } },
+    { month: "2026-12", checked: "2026-12-01", prices: {
+      "rtx-5090": { v: 845000, d: "2026-11-30", s: "geforce-rtx-5090", note: "Listings vary widely; check the retailer" },
+      "rtx-5080": { v: 233809, d: "2026-11-30", s: "geforce-rtx-5080" },
+      "rtx-5070-ti": { v: 169500, d: "2026-11-30", s: "geforce-rtx-5070-ti" },
+      "rtx-5070": { v: 108000, d: "2026-11-30", s: "geforce-rtx-5070" },
+      "rtx-5060-ti": { v: 99600, d: "2026-12-01", s: "geforce-rtx-5060-ti-16gb", note: "16 GB. The 8 GB version was ₹61,900." },
+      "rtx-5060": { v: 55900, d: "2026-11-30", s: "geforce-rtx-5060" },
+      "rtx-5050": { v: 49000, d: "2026-11-29", s: "geforce-rtx-5050" },
+      "rx-9070-xt": { v: 107500, d: "2026-11-30", s: "radeon-rx-9070-xt" },
+      "rx-9070": { v: 89900, d: "2026-11-29", s: "radeon-rx-9070" },
+      "rx-9070-gre": { v: 69950, d: "2026-12-01", s: "radeon-rx-9070-gre", note: "Out of stock at this price; in stock from ₹84,900", oos: true },
+      "rx-9060-xt": { v: 56319, d: "2026-12-01", s: "radeon-rx-9060-xt-16gb", note: "16 GB." },
+      "arc-b580": { v: 37895, d: "2026-12-01", s: "arc-b580", note: "Out of stock at this price", oos: true },
+      "arc-b570": { v: 39990, d: "2026-11-29", s: "arc-b570" }
     } }
   ];
   (function () {
@@ -280,7 +296,7 @@
   };
   Object.entries(REVIEWS).forEach(([id, list]) => edit(id, (g) => { g.reviews = list; }));
 
-  D.updated = "27 November 2026";
+  D.updated = "1 December 2026";
   D.REPO = "https://github.com/happy2234/gpu-atlas";
   D.CONTACT = "gaurav@gpuatlas.in";
 })();
