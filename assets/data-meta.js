@@ -209,6 +209,36 @@
       if (!g.sources.includes(key)) g.sources.push(key);
     });
   })();
+  // ---------- Reported prices for products without an official launch price (used by the price rankings) ----------
+  // kind says exactly what the figure is. Never an estimate: every value is stated by the linked source.
+  Object.assign(D.SOURCES, {
+    "nv-mkt-6000": { t: "NVIDIA Marketplace — RTX PRO 6000 Blackwell Workstation Edition, $16,000 (retrieved 2 Dec 2026)", u: "https://marketplace.nvidia.com/en-us/enterprise/laptops-workstations/nvidia-rtx-pro-6000-blackwell-workstation-edition/" },
+    "th-pro-list": { t: "Tom's Hardware — RTX PRO Blackwell listed prices at launch (22 Mar 2025)", u: "https://www.tomshardware.com/pc-components/gpus/nvidia-rtx-pro-6000-blackwell-gpu-is-listed-for-usd8-565-at-us-retailer-26-percent-more-expensive-than-the-last-gen-rtx-6000-ada" },
+    "phx-pro": { t: "Phoronix — RTX PRO Blackwell review with retail prices (2026)", u: "https://www.phoronix.com/review/nvidia-rtx-pro-blackwell" },
+    "tpu-b65": { t: "TechPowerUp — Arc Pro B65 available in the US for $910 (24 Jun 2026)", u: "https://www.techpowerup.com/350251/intel-arc-pro-b65-now-available-in-us-for-usd-910" },
+    "phx-fw": { t: "Phoronix — Framework Desktop prices, Ryzen AI Max+ 395 128 GB at $3,449 (30 Sep 2026)", u: "https://www.phoronix.com/news/Framework-Desktop-Gorgon-Halo" },
+    "fa-studio": { t: "FoneArena — Mac Studio with M5 Max and M5 Ultra, India and US prices", u: "https://www.fonearena.com/blog/490514/apple-mac-studio-2026-price-features.html" },
+    "tt-studio": { t: "TelecomTalk — Mac Studio M5 Ultra base configuration (96 GB)", u: "https://telecomtalk.info/mac-studio-with-m5-max-m5-ultra-launched-in-india/1011206/" },
+    "fa-mbp": { t: "FoneArena — MacBook Pro with M5 Pro and M5 Max, India prices by configuration", u: "https://www.fonearena.com/blog/476702/apple-macbook-pro-2026-m5-pro-m5-max-price-india-features.html" }
+  });
+  D.LIST_PRICES = {
+    "rtx-pro-6000": { v: 16000, d: "2026-12-02", src: "nv-mkt-6000", kind: "NVIDIA Marketplace price", was: 8565, wasSrc: "th-pro-list" },
+    "rtx-pro-5000": { v: 4569, d: "2025-03-22", src: "th-pro-list", kind: "Retail listing at launch" },
+    "rtx-pro-4500": { v: 2623, d: "2025-03-22", src: "th-pro-list", kind: "Retail listing at launch" },
+    "rtx-pro-4000": { v: 1546, d: "2025-03-22", src: "th-pro-list", kind: "Retail listing at launch" },
+    "rtx-pro-2000": { v: 999, d: "2026-05", src: "phx-pro", kind: "Approximate retail price" },
+    "arc-pro-b65": { v: 910, d: "2026-06-24", src: "tpu-b65", kind: "Retail price" },
+    "arc-pro-b60": { v: 500, d: "2025-05", src: "th-b50", kind: "Intel's per-card price" }
+  };
+  D.SYSTEM_PRICES = [
+    { id: "dgx-spark", name: "NVIDIA DGX Spark", mem: 128, US: 3999, kind: "Launch price" },
+    { id: "ryzen-ai-max-395", name: "Framework Desktop, Ryzen AI Max+ 395, 128 GB", mem: 128, US: 3449, d: "2026-09-30", src: "phx-fw", kind: "Price in Sep 2026 (launched at $1,999)" },
+    { id: "apple-m5-max", name: "Mac Studio with M5 Max (starting configuration)", US: 2499, IN: 279900, src: "fa-studio", kind: "Apple starting price" },
+    { id: "apple-m5-ultra", name: "Mac Studio with M5 Ultra (starting configuration, 96 GB)", mem: 96, US: 5499, IN: 629900, src: "fa-studio", src2: "tt-studio", kind: "Apple starting price" },
+    { id: "apple-m5-pro", name: "MacBook Pro 14-inch with M5 Pro (24 GB, March 2026 model)", mem: 24, IN: 249900, src: "fa-mbp", kind: "Apple India price" },
+    { id: "apple-m5-max", name: "MacBook Pro 16-inch with M5 Max (36 GB, March 2026 model)", mem: 36, IN: 429900, src: "fa-mbp", kind: "Apple India price" }
+  ];
+
   // Email alerts: set to the Buttondown username once the newsletter exists (empty = hide the signup form).
   D.NEWSLETTER = "";
   // View counter: set to the GoatCounter site code (e.g. "gpuatlas" for gpuatlas.goatcounter.com). Empty = no counting at all.

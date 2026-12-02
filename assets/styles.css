@@ -629,3 +629,23 @@ dl.arch-facts dt { font-size: 13px; color: var(--muted); } dl.arch-facts dd { ma
 @media (max-width:720px){.ai-form{grid-template-columns:1fr}.ai-result{grid-template-columns:1fr}}
 .ai-form [hidden]{display:none}
 @media (min-width:641px) and (max-width:1180px){.site-header .field.country{max-width:180px;font-size:14px}.site-header .nav{margin:0}}
+/* ---------- Price rankings ---------- */
+.rank-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 8px}
+.rank-toc{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px;position:sticky;top:0;z-index:5;padding:10px 0;background:var(--bg)}
+.rank-toc a{padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);text-decoration:none;font-size:14px;color:var(--text-2)}
+.rank-toc a:hover{border-color:var(--accent);color:var(--accent)}
+.rank-sec{scroll-margin-top:70px}
+.rank-sec h3{font-size:16px;margin:22px 0 4px}
+.rank-wrap{margin-top:10px}
+.rank-sort{display:flex;gap:6px;margin:0 0 10px}
+.rank{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.rank li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:11px 16px;border-top:1px solid var(--border)}
+.rank li:first-child{border-top:0}
+.rk-n{font-weight:700;color:var(--muted);padding-top:1px}
+.rk-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rk-top a,.rk-top b:first-child{font-weight:600}
+.rk-v{white-space:nowrap;color:var(--accent)}
+.rk-bar{height:6px;background:var(--surface-2);border-radius:3px;margin:6px 0 4px;overflow:hidden}
+.rk-bar span{display:block;height:100%;background:var(--accent);border-radius:3px}
+.rank .sub{font-size:12.5px}
+@media (max-width:720px){.rank-facts{grid-template-columns:1fr}.rank li{grid-template-columns:24px minmax(0,1fr);padding:10px 12px}}
