@@ -12,11 +12,25 @@
     set(k, v) { try { localStorage.setItem("gpuatlas:" + k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
   };
 
+  // Default currency from the browser's time zone (no tracking): India gets rupees, and so on.
+  function guessCountry() {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      if (/^Asia\/(Kolkata|Calcutta)$/.test(tz)) return "IN";
+      if (tz === "Europe/London") return "GB";
+      if (/^Australia\//.test(tz)) return "AU";
+      if (tz === "Asia/Tokyo") return "JP";
+      if (/^Asia\/(Shanghai|Chongqing|Harbin|Urumqi)$/.test(tz)) return "CN";
+      if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal)$/.test(tz)) return "CA";
+      if (/^Europe\//.test(tz)) return "EU";
+    } catch (e) { /* ignore */ }
+    return "US";
+  }
   // ---------- state ----------
   const state = {
     seg: store.get("seg", "desktop"),
     brand: store.get("brand", ""),
-    country: store.get("country", "US"),
+    country: store.get("country", guessCountry()),
     maxPrice: "",
     minMem: "",
     q: "",
@@ -69,7 +83,7 @@
 
   const SUF_DIR = (d) => d + SUF;
   function recent() {
-    return LIST.filter((g) => /^\d{4}-\d{2}/.test(g.launch || "") && ["current", "announced"].includes(g.status) && g.launch <= new Date().toISOString().slice(0, 10))
+    return LIST.filter((g) => /^\d{4}-\d{2}/.test(g.launch || "") && ["current", "announced"].includes(g.status) && g.launch <= new Date().toISOString().slice(0, 10) && (["desktop", "laptop"].includes(g.seg) || (g.seg === "systems" && g.brand === "Apple") || (g.seg === "pro" && g.msrp && g.msrp < 2000)))
       .sort((a, b) => b.launch.localeCompare(a.launch)).filter((g, i, arr) => arr.findIndex((x) => x.series === g.series) === i).slice(0, 3);
   }
   function blurb(g) {
@@ -86,11 +100,16 @@
 
     app.innerHTML = `
       <div class="home-hero">
-        <h1>Compare every GPU from NVIDIA, AMD, Intel and Apple</h1>
-        <p class="lead">Spec sheets checked against official sources, launch prices in ${D.COUNTRIES.length} countries next to today's street prices, and a finder that picks a card for your budget.</p>
-        <div class="home-actions"><a class="btn primary" href="${SUF_DIR("gpu-finder/")}">Find my GPU</a><a class="btn" href="#compare">Compare GPUs</a><a class="btn" href="${SUF_DIR("best-gpu-india/")}">Best GPU by budget (India)</a></div>
-        <div class="home-meta"><span>${LIST.length} products</span><span>Updated ${esc(D.updated)}</span><a href="${SUF_DIR("about/")}">How this data is compiled</a></div>
+        <h1>Buy the right GPU at the real price</h1>
+        <p class="lead">Specs from official sources for ${LIST.length} graphics cards, laptop GPUs and AI chips, street prices in India checked every month, and tools that pick one for your budget.</p>
+        <div class="tasks">
+          <a class="task" href="${SUF_DIR("gpu-finder/")}"><b>Buy a graphics card</b><span>Tell us what you play and what you can spend. Get a shortlist with reasons.</span></a>
+          <a class="task" href="${SUF_DIR("laptop-gpus/")}"><b>Buy a gaming laptop</b><span>Laptop GPUs side by side, with power limits and where to find them.</span></a>
+          <a class="task" href="${SUF_DIR("ai-checker/")}"><b>Run AI on my PC</b><span>See which AI models, like Llama, Qwen and gpt-oss, fit in your GPU's memory.</span></a>
+          <a class="task" href="${SUF_DIR("price-drops/")}"><b>Check today's prices</b><span>Lowest street price in India for every current card, and how it moved.</span></a>
+        </div>
       </div>
+      ${(() => { const H = window.GPU_ATLAS_HOME; if (!H || !H.picks || !H.picks.length) return ""; return `<div class="value-strip"><div class="vs-head"><h2>Best value in India right now</h2><span class="sub">Prices checked ${esc(H.checked)} · <a href="${SUF_DIR("best-gpu-india/")}">Every budget</a></span></div><div class="vs-row">${H.picks.map((x) => `<a class="vs-card" href="${page(x.id)}"><span class="vs-budget">${esc(x.label)}</span><b>${esc(x.name)}</b><span class="vs-price">${esc(x.price)}</span><span class="sub">${esc(x.mem)}</span></a>`).join("")}</div></div>`; })()}
       <div class="recent"><h2>Recently launched</h2><div class="devs">${recent().map((g) => `<a class="dev" href="${page(g.id)}"><time>${esc(fmtDate(g.launch))}</time><p><strong>${esc(g.name)}.</strong> ${esc(blurb(g))}</p></a>`).join("")}</div></div>
       <h2 class="db-title">GPU database</h2>
       <div class="tabs" role="tablist">

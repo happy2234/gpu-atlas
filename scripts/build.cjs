@@ -50,7 +50,7 @@ function hasOg(id) { return fs.existsSync(path.join(OUT, "og", `${id}.png`)); }
 
 
 // ---------- shared navigation and footer (static pages and the app shell use the same) ----------
-const NAV = (p, app = false) => [["Database", app ? "#database" : dir(p) || "./", "database"], ["GPU finder", dir(`${p}gpu-finder/`), "finder"], ["Laptops", dir(`${p}laptop-gpus/`), "laptops"], ["Compare", app ? "#compare" : `${dir(p)}#compare`, "compare"], ["Guides", dir(`${p}guides/`), "guides"], ["Architectures", dir(`${p}architectures/`), "architectures"], ["Glossary", dir(`${p}glossary/`), "glossary"], ["About", dir(`${p}about/`), "methodology"]];
+const NAV = (p, app = false) => [["Database", app ? "#database" : dir(p) || "./", "database"], ["GPU finder", dir(`${p}gpu-finder/`), "finder"], ["Laptops", dir(`${p}laptop-gpus/`), "laptops"], ["AI checker", dir(`${p}ai-checker/`), "ai"], ["Prices", dir(`${p}price-drops/`), "prices"], ["Compare", app ? "#compare" : `${dir(p)}#compare`, "compare"], ["Guides", dir(`${p}guides/`), "guides"]];
 function footerHtml(p, app = false) {
   const L = (href, text) => `<a href="${href}">${text}</a>`;
   const g = (sl) => dir(`${p}guides/${sl}/`);
@@ -58,7 +58,7 @@ function footerHtml(p, app = false) {
     <div class="container footer-grid">
       <div class="f-brand"><img class="brand-logo on-light" src="${p}assets/brand/logo-light.png" alt="GPU Atlas" width="152" height="28"><img class="brand-logo on-dark" src="${p}assets/brand/logo-dark.png" alt="" aria-hidden="true" width="151" height="28">
         <p>Independent GPU reference: specifications from official sources, launch prices by country, and a finder that helps you choose.</p></div>
-      <div class="f-col"><h4>Explore</h4>${L(app ? "#database" : dir(p) || "./", "GPU database")}${L(dir(`${p}gpu-finder/`), "GPU finder")}${L(app ? "#compare" : `${dir(p)}#compare`, "Compare tool")}${L(dir(`${p}compare/`), "Head-to-heads")}</div>
+      <div class="f-col"><h4>Explore</h4>${L(app ? "#database" : dir(p) || "./", "GPU database")}${L(dir(`${p}gpu-finder/`), "GPU finder")}${L(app ? "#compare" : `${dir(p)}#compare`, "Compare tool")}${L(dir(`${p}compare/`), "Head-to-heads")}${L(dir(`${p}ai-checker/`), "AI model checker")}${L(dir(`${p}architectures/`), "Architectures")}${L(dir(`${p}glossary/`), "Glossary")}</div>
       <div class="f-col"><h4>Brands</h4>${BRANDS.map((b) => L(dir(`${p}brands/${brandSlug(b)}/`), b)).join("")}</div>
       <div class="f-col"><h4>Guides</h4>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
       <div class="f-col"><h4>GPU Atlas</h4>${L(dir(`${p}about/`), "About")}${L(`mailto:${D.CONTACT}`, "Contact")}${L(dir(`${p}privacy/`), "Privacy")}${L(dir(`${p}terms/`), "Terms")}</div>
@@ -131,7 +131,7 @@ ${body}
         if(on){var was=o[id].v,c=Math.round((now-was)/was*100);n.textContent=c===0?"Price unchanged since you started watching ("+f(was)+").":(c<0?"Down ":"Up ")+Math.abs(c)+"% since you started watching ("+f(was)+" \u2192 "+f(now)+").";n.hidden=false;}else n.hidden=true;};
       w.addEventListener("click",function(){var o=get();if(o[id])delete o[id];else o[id]={v:now,d:new Date().toISOString().slice(0,10)};put(o);show();});show();}
     var bt=document.querySelector(".buy-tabs");
-    if(bt){var cc="IN";try{cc=JSON.parse(localStorage.getItem("gpuatlas:country")||'"IN"')}catch(e){}if(!/^(IN|US|GB)$/.test(cc))cc="IN";
+    if(bt){function gcc(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||"";if(/^Asia\\/(Kolkata|Calcutta)$/.test(z))return"IN";if(z==="Europe/London")return"GB";if(/^Australia\\//.test(z))return"AU";if(z==="Asia/Tokyo")return"JP";if(/^America\\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal)$/.test(z))return"CA";if(/^Europe\\//.test(z))return"EU";}catch(e){}return"US";}var cc=gcc();try{var sv=localStorage.getItem("gpuatlas:country");if(sv)cc=JSON.parse(sv);}catch(e){}if(!/^(IN|US|GB)$/.test(cc))cc=cc==="EU"?"GB":"US";
       var pick=function(k){document.querySelectorAll(".buy-group").forEach(function(x){x.hidden=x.getAttribute("data-cc")!==k;});bt.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-cc")===k);});};
       bt.hidden=false;bt.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.getAttribute("data-cc"));});pick(cc);}
     if(c){c.addEventListener("click",function(){var id=c.getAttribute("data-id"),l=[];try{l=JSON.parse(localStorage.getItem("gpuatlas:compare")||"[]")}catch(e){}if(l.indexOf(id)<0&&l.length<4)l.push(id);try{localStorage.setItem("gpuatlas:compare",JSON.stringify(l))}catch(e){}location.href=c.getAttribute("data-href");});}
@@ -537,7 +537,8 @@ function finderPage() {
   <script>
   (function(){
     var D=JSON.parse(document.getElementById("fdata").textContent), C={}; D.countries.forEach(function(c){C[c.c]=c;});
-    var DEF={use:"g1440",plat:"pc",brand:"any",cc:"US",bud:"",street:true,psu:""}, st=Object.assign({},DEF);
+    function gcc(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||"";if(/^Asia\\/(Kolkata|Calcutta)$/.test(z))return"IN";if(z==="Europe/London")return"GB";if(/^Australia\\//.test(z))return"AU";if(z==="Asia/Tokyo")return"JP";if(/^America\\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal)$/.test(z))return"CA";if(/^Europe\\//.test(z))return"EU";}catch(e){}return"US";}
+    var DEF; DEF={use:"g1440",plat:"pc",brand:"any",cc:(function(){try{var v=localStorage.getItem("gpuatlas:country");if(v)return JSON.parse(v);}catch(e){}return gcc();})(),bud:"",street:true,psu:""}; if(!C[DEF.cc])DEF.cc="US"; var st=Object.assign({},DEF);
     // A shared link (#use=...) opens with its answers once; the hash is then cleared, so a refresh starts fresh.
     try{if("scrollRestoration" in history)history.scrollRestoration="manual";
       var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
@@ -820,7 +821,7 @@ function priceDropsPage() {
       document.getElementById("wl").innerHTML=ids.map(function(id){var p=P[id],was=w[id].v,c=Math.round((p[1]-was)/was*100);
         return'<div class="wl-row"><a href="'+p[2]+'">'+p[0]+'</a><span class="num">'+f(p[1])+'</span><span class="sub">'+(c===0?"Same as when you started watching":(c<0?"Down ":"Up ")+Math.abs(c)+"% from "+f(was))+'</span></div>';}).join("");
       document.getElementById("watchlist").hidden=false;})();</script>`;
-  return layout({ title: `GPU price tracker for India: RTX 50, RX 9000 & Arc prices (${fmtDate(IN_NOW.checked)}) — GPU Atlas`, desc: `Lowest Indian street price for every current NVIDIA, AMD and Intel graphics card, checked monthly, with price alerts by RSS${D.NEWSLETTER ? " and email" : ""}.`, canonical: DROPS_URL, depth, body, og: hasOg("best-gpu-india") ? "best-gpu-india" : null, active: "guides" })
+  return layout({ title: `GPU price tracker for India: RTX 50, RX 9000 & Arc prices (${fmtDate(IN_NOW.checked)}) — GPU Atlas`, desc: `Lowest Indian street price for every current NVIDIA, AMD and Intel graphics card, checked monthly, with price alerts by RSS${D.NEWSLETTER ? " and email" : ""}.`, canonical: DROPS_URL, depth, body, og: hasOg("best-gpu-india") ? "best-gpu-india" : null, active: "prices" })
     .replace("</head>", `  <link rel="alternate" type="application/rss+xml" title="GPU Atlas: India GPU prices" href="${FEED_URL}">\n</head>`);
 }
 
@@ -864,6 +865,92 @@ function bestOgSvg() {
   <text x="${104 + i * 352}" y="410" font-family="Inter" font-weight="700" font-size="32" fill="#1f1d1a">${xml(sn(x.pick))}</text>
   <text x="${104 + i * 352}" y="470" font-family="Inter" font-weight="700" font-size="36" fill="#0d6b7d">${xml(inr(inRow(x.pick).v))}</text>`).join("")}
   <text x="80" y="580" font-family="Inter" font-size="24" fill="#6b6760">Prices checked ${xml(fmtDate(IN_NOW.checked))} · gpuatlas.in/best-gpu-india</text>
+</svg>`;
+}
+
+// ---------- AI model checker: "Can my GPU run this model?" ----------
+// Parameter counts (billions) from each model's official model card. MoE models must hold all parameters in memory.
+const AI_MODELS = [
+  ["llama32-3b", "Llama 3.2 3B", 3.21], ["gemma3-4b", "Gemma 3 4B", 4.3], ["llama31-8b", "Llama 3.1 8B", 8.03], ["qwen3-8b", "Qwen3 8B", 8.2],
+  ["gemma3-12b", "Gemma 3 12B", 12.2], ["phi4-14b", "Phi-4 14B", 14.7], ["qwen3-14b", "Qwen3 14B", 14.8], ["gptoss-20b", "gpt-oss-20b (MoE)", 21],
+  ["mistral-small-24b", "Mistral Small 3.1 24B", 24], ["gemma3-27b", "Gemma 3 27B", 27.4], ["qwen3-30b-a3b", "Qwen3 30B-A3B (MoE)", 30.5], ["qwen3-32b", "Qwen3 32B", 32.8],
+  ["r1-distill-32b", "DeepSeek-R1-Distill-Qwen 32B", 32.8], ["llama33-70b", "Llama 3.3 70B", 70.6], ["gptoss-120b", "gpt-oss-120b (MoE)", 117],
+  ["qwen3-235b", "Qwen3 235B-A22B (MoE)", 235], ["deepseek-r1", "DeepSeek-R1 671B (MoE)", 671]
+];
+const AI_Q = [["q4", "4-bit (most popular)", 0.56], ["q8", "8-bit (higher quality)", 1.06], ["f16", "16-bit (full quality)", 2]];
+const AI_CTX = [["short", "Chat (up to 8K tokens)", 0], ["long", "Long documents (32K tokens)", 0.1], ["vlong", "Very long (128K tokens)", 0.35]];
+const aiNeed = (b, bpp, extra) => Math.ceil(b * bpp * (1.2 + extra) * 10) / 10;
+
+function aiCheckerPage() {
+  const depth = 1, p = up(depth);
+  const link = (g) => `${p}gpu/${g.id}/${SUF}`;
+  const gpus = LIST.filter((g) => ["desktop", "laptop", "pro"].includes(g.seg) && !["rumored", "roadmap"].includes(g.status) && typeof g.specs.mem === "number")
+    .map((g) => ({ id: g.id, n: g.name, m: g.specs.mem, s: g.seg, cur: g.status === "current", in: inRow(g) && !inRow(g).oos ? inRow(g).v : null, us: g.msrp || null, u: link(g) }));
+  const data = { models: AI_MODELS, q: AI_Q, ctx: AI_CTX, gpus };
+  const groups = [["desktop", "Graphics cards"], ["laptop", "Laptop GPUs"], ["pro", "Workstation cards"]].map(([k, l]) => `<optgroup label="${l}">${gpus.filter((g) => g.s === k).sort((a, b) => a.n.localeCompare(b.n, "en", { numeric: true })).map((g) => `<option value="${g.id}">${esc(g.n)} (${g.m} GB)</option>`).join("")}</optgroup>`).join("");
+  const macs = [16, 24, 32, 36, 48, 64, 96, 128, 192, 256, 512].map((m) => `<option value="mac-${m}">Mac with ${m} GB unified memory</option>`).join("");
+  const sizes = [4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 96].map((m) => `<option value="mem-${m}">Another GPU with ${m} GB</option>`).join("");
+  const table = AI_MODELS.map(([, n, b]) => `<tr><td>${esc(n)}</td><td class="num">${b} B</td>${AI_Q.map(([, , bpp]) => `<td class="num">~${aiNeed(b, bpp, 0)} GB</td>`).join("")}</tr>`).join("");
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "guides/")}">Guides</a></nav>
+    <div class="page-head"><p class="eyebrow">Local AI</p><h1>Can my GPU run this AI model?</h1>
+      <p class="lead">Pick a model and your graphics card, laptop or Mac. You'll see how much memory the model needs, whether it fits, and the cheapest GPUs that can run it.</p></div>
+    <form class="ai-form" id="aif" onsubmit="return false" autocomplete="off">
+      <label><span>Model</span><select id="aim">${AI_MODELS.map(([id, n, b]) => `<option value="${id}">${esc(n)} · ${b}B parameters</option>`).join("")}<option value="custom">Another model (enter size)</option></select></label>
+      <label id="aicw" hidden><span>Parameters (billions)</span><input id="aic" type="number" min="0.5" step="0.1" inputmode="decimal" value="7"></label>
+      <label><span>Quality</span><select id="aiq">${AI_Q.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
+      <label><span>Context length</span><select id="aix">${AI_CTX.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
+      <label class="wide"><span>Your GPU</span><select id="aig"><option value="">I don't have one yet</option>${groups}<optgroup label="Mac">${macs}</optgroup><optgroup label="By memory size">${sizes}</optgroup></select></label>
+    </form>
+    <div class="ai-result" id="air" aria-live="polite"></div>
+    <div class="section"><h2>Memory needed for popular models</h2><p class="sub">Model weights plus about 20% for the context cache and runtime, for chats up to about 8,000 tokens. Longer contexts need more.</p>
+      <div class="table-wrap"><table class="data"><thead><tr><th>Model</th><th>Parameters</th><th>4-bit</th><th>8-bit</th><th>16-bit</th></tr></thead><tbody>${table}</tbody></table></div></div>
+    <div class="section finder-method"><h2>How the estimate works</h2><ul class="facts">
+      <li><b>Memory ≈ parameters × bytes per parameter, plus overhead.</b> 4-bit formats use about 0.56 bytes per parameter, 8-bit about 1.06 and 16-bit 2, plus about 20% for the context cache and the runtime. Long contexts add more.</li>
+      <li><b>Mixture-of-experts models</b> (marked MoE) only use some parameters per token, but all of them must fit in memory to run at full speed.</li>
+      <li><b>Macs</b> share memory between the processor and graphics. macOS lets the GPU use roughly three quarters of it by default, so we count 75%.</li>
+      <li><b>If a model doesn't fit,</b> tools like llama.cpp and Ollama can split it between GPU and system memory, but it runs many times slower.</li>
+      <li><b>These are estimates.</b> Real use depends on the exact file format, the app and the settings. Parameter counts come from each model's official model card.</li></ul>
+      <p class="sub">More detail: <a href="${dir(p + "guides/vram-for-local-llms/")}">How much VRAM do you need for local AI?</a></p></div>
+    <script type="application/json" id="aidata">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>
+    <script>(function(){var D=JSON.parse(document.getElementById("aidata").textContent),$=function(i){return document.getElementById(i);};
+      var M={},Q={},X={},G={};D.models.forEach(function(m){M[m[0]]=m;});D.q.forEach(function(q){Q[q[0]]=q;});D.ctx.forEach(function(c){X[c[0]]=c;});D.gpus.forEach(function(g){G[g.id]=g;});
+      var need=function(b,bpp,ex){return Math.ceil(b*bpp*(1.2+ex)*10)/10;},inr=function(v){return"\\u20b9"+Math.round(v).toLocaleString("en-IN");},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+      try{var h=new URLSearchParams(location.hash.slice(1));if(h.get("m")&&(M[h.get("m")]||h.get("m")==="custom"))$("aim").value=h.get("m");if(h.get("b"))$("aic").value=h.get("b");if(h.get("q")&&Q[h.get("q")])$("aiq").value=h.get("q");if(h.get("x")&&X[h.get("x")])$("aix").value=h.get("x");if(h.get("g"))$("aig").value=h.get("g");}catch(e){}
+      function gpuMem(v){if(!v)return null;if(v.indexOf("mac-")===0){var m=+v.slice(4);return{name:"Mac with "+m+" GB",mem:m,usable:Math.floor(m*0.75),mac:true};}if(v.indexOf("mem-")===0){var n=+v.slice(4);return{name:"A GPU with "+n+" GB",mem:n,usable:n};}var g=G[v];return g?{name:g.n,mem:g.m,usable:g.m,u:g.u}:null;}
+      function price(g){return (g.in?inr(g.in)+" in India today · ":"")+(g.us?"$"+g.us.toLocaleString("en-US")+" US launch price":"")+(g.cur?"":" · previous generation");}
+      function run(){var mid=$("aim").value,custom=mid==="custom";$("aicw").hidden=!custom;
+        var b=custom?Math.max(0.5,parseFloat($("aic").value)||0):M[mid][2],name=custom?b+"B-parameter model":M[mid][1],q=Q[$("aiq").value],x=X[$("aix").value];
+        var n=need(b,q[2],x[2]),g=gpuMem($("aig").value),html="";
+        html+='<div class="ai-need"><span class="sub">'+esc(name)+" at "+esc(q[1].split(" (")[0])+'</span><b>~'+n+' GB</b><span class="sub">of GPU memory needed</span></div>';
+        if(g){var ok=g.usable>=n,tight=!ok&&g.usable>=n*0.85,cls=ok?"good":tight?"tight":"no",msg;
+          if(ok)msg="Fits. "+esc(g.name)+" has "+(g.mac?g.usable+" GB usable for graphics":g.mem+" GB")+", leaving about "+Math.round((g.usable-n)*10)/10+" GB spare.";
+          else if(tight)msg="Tight. "+esc(g.name)+" has "+(g.mac?g.usable+" GB usable":g.mem+" GB")+". It may work with a shorter context or a slightly smaller file.";
+          else{msg="Doesn't fit. "+esc(g.name)+" has "+(g.mac?g.usable+" GB usable":g.mem+" GB")+". It would spill into system memory and run many times slower.";
+            var alt=D.q.filter(function(qq){return qq[2]<q[2]&&need(b,qq[2],x[2])<=g.usable;});if(alt.length)msg+=" At "+alt[alt.length-1][1].split(" (")[0]+" it needs ~"+need(b,alt[alt.length-1][2],x[2])+" GB and would fit.";}
+          html+='<div class="ai-verdict '+cls+'"><b>'+(ok?"Yes":tight?"Maybe":"No")+'</b><p>'+msg+'</p></div>';}
+        var fit=D.gpus.filter(function(x){return x.s!=="laptop"&&x.m>=n&&x.us;}).sort(function(a,c){return (c.cur-a.cur)||a.us-c.us||a.m-c.m;});
+        var cards=fit.filter(function(x){return x.s!=="pro";}).slice(0,4),pros=fit.filter(function(x){return x.s==="pro";}).slice(0,2);
+        var macNeed=Math.ceil(n/0.75),macOpt=[16,24,32,36,48,64,96,128,192,256,512].filter(function(m){return m>=macNeed;})[0];
+        html+='<div class="ai-fit"><h2>Lowest-priced GPUs that fit</h2>'+(cards.length||pros.length?'<ul class="ai-list">'+cards.concat(pros).map(function(x){return'<li><a href="'+x.u+'">'+esc(x.n)+'</a><span class="num">'+x.m+' GB</span><span class="sub">'+esc(price(x))+(x.s==="pro"?" · workstation card":"")+'</span></li>';}).join("")+'</ul>':'<p>No single current graphics card has enough memory. You would need several GPUs, a data-centre GPU or a Mac with lots of unified memory.</p>')+
+          (macOpt?'<p class="sub">On a Mac: about '+macOpt+' GB of unified memory or more.</p>':'<p class="sub">Too large even for the biggest Mac.</p>')+'</div>';
+        var params=new URLSearchParams({m:mid,q:$("aiq").value,x:$("aix").value});if(custom)params.set("b",b);if($("aig").value)params.set("g",$("aig").value);
+        var url=location.origin+location.pathname+"#"+params.toString(),txt=g?(g.name+(g.usable>=n?" can run ":" can't run ")+name+" at "+q[1].split(" (")[0]+". Check your GPU:"):("How much GPU memory does "+name+" need? Check here:");
+        html+='<div class="ai-share"><button class="btn" type="button" id="aicopy">Copy link to this result</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt+" "+url)+'">Share on WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+encodeURIComponent(txt)+"&url="+encodeURIComponent(url)+'">Post on X</a></div>';
+        $("air").innerHTML=html;$("aicopy").addEventListener("click",function(){var b=this;try{navigator.clipboard.writeText(url).then(function(){b.textContent="Link copied";setTimeout(function(){b.textContent="Copy link to this result";},1800);});}catch(e){}});}
+      ["aim","aiq","aix","aig"].forEach(function(i){$(i).addEventListener("change",run);});$("aic").addEventListener("input",run);run();
+      try{if(location.hash)history.replaceState(null,"",location.pathname+location.search);}catch(e){}})();</script>`;
+  return layout({ title: "Can my GPU run this AI model? Local LLM memory checker — GPU Atlas", desc: "Check whether Llama, Qwen, Gemma, DeepSeek or gpt-oss fit in your GPU, laptop or Mac at 4-bit, 8-bit or 16-bit, and find the cheapest GPUs that can run them.", canonical: `${SITE}/ai-checker/`, depth, body, og: hasOg("ai-checker") ? "ai-checker" : null, active: "ai",
+    jsonld: { "@context": "https://schema.org", "@type": "WebApplication", name: "Can my GPU run this AI model?", url: `${SITE}/ai-checker/`, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "INR" } } });
+}
+function aiOgSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f5f6f4"/><rect width="1200" height="12" fill="#0d6b7d"/>
+  <image x="80" y="60" width="326" height="60" href="${LOGO_URI}"/>
+  <text x="80" y="230" font-family="Inter" font-weight="700" font-size="68" fill="#1f1d1a">Can my GPU run</text>
+  <text x="80" y="310" font-family="Inter" font-weight="700" font-size="68" fill="#0d6b7d">this AI model?</text>
+  <text x="80" y="390" font-family="Inter" font-size="32" fill="#4a4740">Llama, Qwen, Gemma, DeepSeek, gpt-oss: memory needed</text>
+  <text x="80" y="436" font-family="Inter" font-size="32" fill="#4a4740">at 4, 8 and 16-bit, and the cheapest GPUs that fit.</text>
+  <text x="80" y="570" font-family="Inter" font-weight="700" font-size="28" fill="#1f1d1a">gpuatlas.in/ai-checker</text>
 </svg>`;
 }
 
@@ -921,6 +1008,7 @@ function renderPngs() {
   fs.writeFileSync(path.join(OUT, "og", "default.png"), render(defaultSvg()));
   let n = 0;
   for (const g of LIST) { fs.writeFileSync(path.join(OUT, "og", `${g.id}.png`), render(ogSvg(g))); n++; }
+  fs.writeFileSync(path.join(OUT, "og", "ai-checker.png"), render(aiOgSvg())); n++;
   if (IN_NOW) {
     fs.writeFileSync(path.join(OUT, "og", "best-gpu-india.png"), render(bestOgSvg()));
     fs.mkdirSync(path.join(OUT, "best-gpu-india"), { recursive: true });
@@ -939,7 +1027,8 @@ function indexHtml() {
   <meta property="og:image" content="${SITE}/og/default.png">
   <meta name="twitter:card" content="summary_large_image">
 ${SUF ? `  <script>window.GPU_ATLAS_LINK_SUFFIX=${JSON.stringify(SUF)};</script>\n` : ""}`;
-  html = html.replace("</head>", head + "</head>");
+  const homeData = IN_NOW ? { checked: fmtDate(IN_NOW.checked), picks: IN_PICKS.filter((x) => [60000, 100000, 125000, 200000].includes(x.max)).map((x) => ({ id: x.pick.id, label: x.label, name: x.pick.name, price: inr(inRow(x.pick).v), mem: `${memText(x.pick) || ""} · ${useFor(x.pick).split(",")[0]}` })) } : null;
+  html = html.replace("</head>", head + (homeData ? `  <script>window.GPU_ATLAS_HOME=${JSON.stringify(homeData).replace(/</g, "\\u003c")};</script>\n` : "") + "</head>");
   html = html.replace(/(href|src)="assets\/([\w-]+\.(?:css|js))"/g, (m, a, f) => `${a}="assets/${f}?v=${ASSET_V}"`);
   html = html.replace(/<nav class="nav" aria-label="Main">[\s\S]*?<\/nav>/, `<nav class="nav" aria-label="Main">${NAV("", true).map(([l, h, k]) => `<a href="${h}"${k === "finder" ? ' class="cta"' : ""}${["database", "compare"].includes(k) ? ` data-route="${k}"` : ""}>${l}</a>`).join("")}</nav>`);
   html = html.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, footerHtml("", true));
@@ -1132,6 +1221,7 @@ for (const v of VS) write(`compare/${v.slug}/index.html`, vsPage(v));
 for (const b of BRANDS) write(`brands/${brandSlug(b)}/index.html`, brandPage(b));
 write("gpu-finder/index.html", finderPage());
 write("laptop-gpus/index.html", laptopPage());
+write("ai-checker/index.html", aiCheckerPage());
 if (IN_NOW) { write("best-gpu-india/index.html", bestIndiaPage()); write("price-drops/index.html", priceDropsPage()); write("price-drops/feed.xml", priceFeed()); }
 write("architectures/index.html", archIndex());
 for (const a of ARCH_LIST) write(`architectures/${a.slug}/index.html`, archPage(a));
@@ -1151,6 +1241,7 @@ const urls = [
   ...GUIDES.map((g) => ({ loc: `${SITE}/guides/${g.slug}/`, lastmod: BUILD_DATE, pr: "0.8" })),
   { loc: `${SITE}/gpu-finder/`, lastmod: BUILD_DATE, pr: "0.9" },
   { loc: `${SITE}/laptop-gpus/`, lastmod: BUILD_DATE, pr: "0.9" },
+  { loc: `${SITE}/ai-checker/`, lastmod: BUILD_DATE, pr: "0.9" },
   ...(IN_NOW ? [{ loc: BEST_URL, lastmod: IN_NOW.checked, pr: "0.9" }, { loc: DROPS_URL, lastmod: IN_NOW.checked, pr: "0.8" }] : []),
   { loc: `${SITE}/compare/`, lastmod: BUILD_DATE, pr: "0.7" },
   ...VS.map((v) => ({ loc: `${SITE}/compare/${v.slug}/`, lastmod: BUILD_DATE, pr: "0.7" })),
