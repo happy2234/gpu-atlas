@@ -107,7 +107,7 @@ ${jsonld ? `  <script type="application/ld+json">${JSON.stringify(jsonld).replac
 <body>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="${dir(p) || "./"}"><img class="brand-logo on-light" src="${p}assets/brand/logo-light.png" alt="GPU Atlas" width="163" height="30"><img class="brand-logo on-dark" src="${p}assets/brand/logo-dark.png" alt="" aria-hidden="true" width="162" height="30"><span class="brand-sub">NVIDIA, AMD, Intel &amp; Apple GPU reference</span></a>
+      <a class="brand" href="${dir(p) || "./"}"><img class="brand-logo on-light" src="${p}assets/brand/logo-light.png" alt="GPU Atlas" width="163" height="30"><img class="brand-logo on-dark" src="${p}assets/brand/logo-dark.png" alt="" aria-hidden="true" width="162" height="30"></a>
       <nav class="nav" aria-label="Main">${nav.map(([l, h, k]) => `<a href="${h}"${k === "finder" ? ' class="cta"' : ""}${k === active ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
       <button class="icon-btn" id="themeBtn" type="button">Theme</button>
     </div>
