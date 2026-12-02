@@ -50,7 +50,7 @@ function hasOg(id) { return fs.existsSync(path.join(OUT, "og", `${id}.png`)); }
 
 
 // ---------- shared navigation and footer (static pages and the app shell use the same) ----------
-const NAV = (p, app = false) => [["Database", app ? "#database" : dir(p) || "./", "database"], ["GPU finder", dir(`${p}gpu-finder/`), "finder"], ["Compare", app ? "#compare" : `${dir(p)}#compare`, "compare"], ["Guides", dir(`${p}guides/`), "guides"], ["Architectures", dir(`${p}architectures/`), "architectures"], ["Glossary", dir(`${p}glossary/`), "glossary"], ["About", dir(`${p}about/`), "methodology"]];
+const NAV = (p, app = false) => [["Database", app ? "#database" : dir(p) || "./", "database"], ["GPU finder", dir(`${p}gpu-finder/`), "finder"], ["Laptops", dir(`${p}laptop-gpus/`), "laptops"], ["Compare", app ? "#compare" : `${dir(p)}#compare`, "compare"], ["Guides", dir(`${p}guides/`), "guides"], ["Architectures", dir(`${p}architectures/`), "architectures"], ["Glossary", dir(`${p}glossary/`), "glossary"], ["About", dir(`${p}about/`), "methodology"]];
 function footerHtml(p, app = false) {
   const L = (href, text) => `<a href="${href}">${text}</a>`;
   const g = (sl) => dir(`${p}guides/${sl}/`);
@@ -60,10 +60,16 @@ function footerHtml(p, app = false) {
         <p>Independent GPU reference: specifications from official sources, launch prices by country, and a finder that helps you choose.</p></div>
       <div class="f-col"><h4>Explore</h4>${L(app ? "#database" : dir(p) || "./", "GPU database")}${L(dir(`${p}gpu-finder/`), "GPU finder")}${L(app ? "#compare" : `${dir(p)}#compare`, "Compare tool")}${L(dir(`${p}compare/`), "Head-to-heads")}</div>
       <div class="f-col"><h4>Brands</h4>${BRANDS.map((b) => L(dir(`${p}brands/${brandSlug(b)}/`), b)).join("")}</div>
-      <div class="f-col"><h4>Guides</h4>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
+      <div class="f-col"><h4>Guides</h4>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
       <div class="f-col"><h4>GPU Atlas</h4>${L(dir(`${p}about/`), "About")}${L(`mailto:${D.CONTACT}`, "Contact")}${L(dir(`${p}privacy/`), "Privacy")}${L(dir(`${p}terms/`), "Terms")}</div>
     </div>
-    <div class="container footer-base"><span>© ${BUILD_DATE.slice(0, 4)} GPU Atlas · Data updated ${esc(D.updated)}</span><span>Not affiliated with NVIDIA, AMD, Intel or Apple. Product names are trademarks of their owners.</span></div>
+    <div class="container footer-base"><span>© ${BUILD_DATE.slice(0, 4)} GPU Atlas · Data updated ${esc(D.updated)}</span><span id="gcViews" class="gc-views" hidden></span><span>Not affiliated with NVIDIA, AMD, Intel or Apple. Product names are trademarks of their owners.</span></div>${D.GOATCOUNTER ? `
+  <script data-goatcounter="https://${D.GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>(function(){if(!/(^|\.)gpuatlas\.in$/.test(location.hostname))return;var B="https://${D.GOATCOUNTER}.goatcounter.com/counter/",path=location.pathname.replace(/index\.html$/,"")||"/",n=function(x){return x?String(x.count||"").trim():"";};
+    Promise.all([fetch(B+encodeURIComponent(path)+".json").then(function(r){return r.ok?r.json():null}).catch(function(){return null}),fetch(B+"TOTAL.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(r){
+      var a=n(r[0]),t=n(r[1]),parts=[];if(a)parts.push(a+" views of this page");if(t)parts.push(t+" visits to GPU Atlas");if(!parts.length)return;
+      var el=document.getElementById("gcViews");el.textContent=parts.join(" · ");el.hidden=false;
+      document.querySelectorAll(".gc-page").forEach(function(x){if(a){x.textContent=a+" views";x.hidden=false;}});});})();</script>` : ""}
   </footer>`;
 }
 
@@ -124,6 +130,10 @@ ${body}
       var show=function(){var o=get(),on=!!o[id];w.setAttribute("aria-pressed",on);w.textContent=on?"Watching India price":"Watch India price";
         if(on){var was=o[id].v,c=Math.round((now-was)/was*100);n.textContent=c===0?"Price unchanged since you started watching ("+f(was)+").":(c<0?"Down ":"Up ")+Math.abs(c)+"% since you started watching ("+f(was)+" \u2192 "+f(now)+").";n.hidden=false;}else n.hidden=true;};
       w.addEventListener("click",function(){var o=get();if(o[id])delete o[id];else o[id]={v:now,d:new Date().toISOString().slice(0,10)};put(o);show();});show();}
+    var bt=document.querySelector(".buy-tabs");
+    if(bt){var cc="IN";try{cc=JSON.parse(localStorage.getItem("gpuatlas:country")||'"IN"')}catch(e){}if(!/^(IN|US|GB)$/.test(cc))cc="IN";
+      var pick=function(k){document.querySelectorAll(".buy-group").forEach(function(x){x.hidden=x.getAttribute("data-cc")!==k;});bt.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-cc")===k);});};
+      bt.hidden=false;bt.addEventListener("click",function(e){var b=e.target.closest("button");if(b)pick(b.getAttribute("data-cc"));});pick(cc);}
     if(c){c.addEventListener("click",function(){var id=c.getAttribute("data-id"),l=[];try{l=JSON.parse(localStorage.getItem("gpuatlas:compare")||"[]")}catch(e){}if(l.indexOf(id)<0&&l.length<4)l.push(id);try{localStorage.setItem("gpuatlas:compare",JSON.stringify(l))}catch(e){}location.href=c.getAttribute("data-href");});}
   })();
   </script>
@@ -145,6 +155,81 @@ function describe(g) {
   const n = Object.keys(g.prices || {}).length;
   d += n > 1 ? ` Official launch prices in ${n} countries, variants and sources.` : " Full spec sheet, variants and sources.";
   return d;
+}
+
+// ---------- Where to buy & review links (plain links only: no affiliate codes, no tracking, no copied content) ----------
+const enc = encodeURIComponent;
+const gsite = (q, domain) => `https://www.google.com/search?q=${enc(`${q} site:${domain}`)}`;
+const BUYABLE = (g) => ["desktop", "laptop", "pro"].includes(g.seg) && ["current", "previous"].includes(g.status);
+function buyQuery(g) {
+  if (g.buyQ) return g.buyQ;
+  let n = g.name.replace(/^(NVIDIA |GeForce |Intel |AMD )+/, "").replace(/\s*\(.*?\)\s*/g, " ").trim();
+  if (g.seg === "laptop") return n.replace(/ Laptop GPU$/, "") + " laptop";
+  n = n.replace(/ (Workstation|Server) Edition$/, "");
+  return n + (g.seg === "desktop" ? " graphics card" : "");
+}
+const amz = (tld) => (q) => `https://www.amazon.${tld}/s?k=${enc(q)}`;
+const STORES = {
+  IN: { label: "India", card: [["Amazon.in", amz("in")], ["Flipkart", (q) => `https://www.flipkart.com/search?q=${enc(q)}`], ["MD Computers", (q) => gsite(q, "mdcomputers.in")], ["Vedant Computers", (q) => gsite(q, "vedantcomputers.com")], ["PrimeABGB", (q) => `https://www.primeabgb.com/?s=${enc(q)}&post_type=product`]],
+    laptop: [["Amazon.in", amz("in")], ["Flipkart", (q) => `https://www.flipkart.com/search?q=${enc(q)}`], ["Croma", (q) => gsite(q, "croma.com")], ["Reliance Digital", (q) => gsite(q, "reliancedigital.in")], ["Vijay Sales", (q) => gsite(q, "vijaysales.com")]] },
+  US: { label: "United States", card: [["Amazon.com", amz("com")], ["Newegg", (q) => `https://www.newegg.com/p/pl?d=${enc(q)}`], ["Best Buy", (q) => `https://www.bestbuy.com/site/searchpage.jsp?st=${enc(q)}`], ["B&H", (q) => `https://www.bhphotovideo.com/c/search?q=${enc(q)}`]],
+    laptop: [["Amazon.com", amz("com")], ["Best Buy", (q) => `https://www.bestbuy.com/site/searchpage.jsp?st=${enc(q)}`], ["Newegg", (q) => `https://www.newegg.com/p/pl?d=${enc(q)}`], ["B&H", (q) => `https://www.bhphotovideo.com/c/search?q=${enc(q)}`]] },
+  GB: { label: "United Kingdom", card: [["Amazon.co.uk", amz("co.uk")], ["Scan", (q) => `https://www.scan.co.uk/search?q=${enc(q)}`], ["Overclockers UK", (q) => gsite(q, "overclockers.co.uk")], ["Ebuyer", (q) => gsite(q, "ebuyer.com")]],
+    laptop: [["Amazon.co.uk", amz("co.uk")], ["Currys", (q) => gsite(q, "currys.co.uk")], ["Scan", (q) => `https://www.scan.co.uk/search?q=${enc(q)}`], ["Box", (q) => gsite(q, "box.co.uk")]] }
+};
+const REVIEW_SITES = {
+  card: [["TechPowerUp", "techpowerup.com"], ["Tom's Hardware", "tomshardware.com"], ["Guru3D", "guru3d.com"], ["KitGuru", "kitguru.net"], ["Digit (India)", "digit.in"]],
+  laptop: [["Notebookcheck", "notebookcheck.net"], ["Tom's Hardware", "tomshardware.com"], ["Laptop Mag", "laptopmag.com"], ["Digit (India)", "digit.in"], ["91mobiles (India)", "91mobiles.com"]],
+  pro: [["TechPowerUp", "techpowerup.com"], ["Tom's Hardware", "tomshardware.com"], ["Puget Systems", "pugetsystems.com"], ["ServeTheHome", "servethehome.com"]]
+};
+const ext = (href, text, extra = "") => `<a href="${esc(href)}" target="_blank" rel="noopener nofollow"${extra}>${esc(text)}</a>`;
+function buyHtml(g) {
+  if (!BUYABLE(g)) return "";
+  const kind = g.seg === "laptop" ? "laptop" : "card", q = buyQuery(g);
+  const groups = Object.entries(STORES).map(([cc, st]) => `<div class="buy-group" data-cc="${cc}"><h4>${esc(st.label)}</h4><ul class="buy-links">${st[kind].map(([n, f]) => `<li>${ext(f(q), n)}</li>`).join("")}</ul></div>`).join("");
+  return `<section class="spec-group buy" id="where-to-buy"><h3>${g.seg === "laptop" ? "Find laptops with this GPU" : "Where to buy"}</h3>
+    <p class="sub">Each link searches the shop for “${esc(q)}”. GPU Atlas isn't paid for these links and doesn't track clicks. ${g.seg === "laptop" ? "Check each laptop's GPU power limit (TGP) and memory in its spec sheet: the same GPU can be much slower in a thin laptop." : "Buy from authorised sellers and check the warranty and exact model before you pay."}</p>
+    <div class="buy-tabs" role="tablist" hidden>${Object.entries(STORES).map(([cc, st]) => `<button type="button" class="seg-btn" data-cc="${cc}" aria-pressed="false">${esc(st.label)}</button>`).join("")}</div>
+    <div class="buy-groups">${groups}</div></section>`;
+}
+function reviewsPanel(g) {
+  const kind = g.seg === "laptop" ? "laptop" : g.seg === "pro" ? "pro" : g.seg === "desktop" ? "card" : null;
+  const curated = g.reviews && g.reviews.length ? `<ul>${g.reviews.map((r) => `<li class="src"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.outlet)}</a></li>`).join("")}</ul>` : "";
+  if (!kind && !curated) return "";
+  const q = `${shortName(g.name).replace(/\s*\(.*?\)\s*/g, " ").trim()} review`;
+  const more = kind && !["rumored", "roadmap", "announced"].includes(g.status) ? `<p class="sub" style="margin:10px 0 4px">${curated ? "More reviews" : "Find reviews"} on:</p><ul class="chips-links">${REVIEW_SITES[kind].map(([n, d]) => `<li>${ext(gsite(q, d), n)}</li>`).join("")}<li>${ext(`https://www.youtube.com/results?search_query=${enc(q)}`, "YouTube")}</li></ul>` : "";
+  return `<div class="panel"><h3>Independent reviews</h3>${curated}${more}<p class="sub" style="margin-top:6px">For performance, read reviews rather than spec sheets. GPU Atlas doesn't copy benchmark results.</p></div>`;
+}
+
+
+// ---------- Laptop GPU hub ----------
+function laptopPage() {
+  const depth = 1, p = up(depth);
+  const link = (g) => `${p}gpu/${g.id}/${SUF}`;
+  const lap = LIST.filter((g) => g.seg === "laptop" && !["rumored", "roadmap"].includes(g.status));
+  const igpu = (g) => g.specs.memType === "Shared system memory";
+  const cores = (g) => { const s = g.specs; return s.cuda ? `${fmtInt(s.cuda)} CUDA` : s.sp ? `${fmtInt(s.sp)} SPs (${s.cu} CUs)` : s.xe ? `${s.xe} Xe-cores` : "—"; };
+  const gen = (g) => ({ "RTX 50": 5, "RTX 40": 4, "RTX 30": 3, "RTX 20": 2 }[g.series] || 0);
+  const ord = (a, b) => gen(b) - gen(a) || (b.specs.cuda || b.specs.sp || b.specs.xe * 128 || 0) - (a.specs.cuda || a.specs.sp || a.specs.xe * 128 || 0);
+  const rows = (list) => list.sort(ord).map((g) => `<tr><td><a class="model-link" href="${link(g)}">${esc(g.name)}</a><div class="sub">${esc(g.summary || "")}</div></td><td class="num">${igpu(g) ? "Shared" : g.specs.mem ? `${g.specs.mem} GB` : "—"}${g.specs.bus ? `<div class="sub">${g.specs.bus}-bit</div>` : ""}</td><td class="num">${esc(g.specs.powerRange || (igpu(g) ? "Part of the processor" : "—"))}</td><td>${esc(cores(g))}</td><td><a href="${link(g)}#where-to-buy">Find laptops</a></td></tr>`).join("");
+  const head = `<thead><tr><th>GPU</th><th>Memory</th><th>Power range (TGP)</th><th>Cores</th><th></th></tr></thead>`;
+  const cur = lap.filter((g) => g.status === "current" && !igpu(g)), ig = lap.filter(igpu), old = lap.filter((g) => g.status !== "current" && !igpu(g));
+  const tbl = (h, sub, list) => list.length ? `<div class="section"><h2>${h}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}<div class="table-wrap"><table class="data">${head}<tbody>${rows(list)}</tbody></table></div></div>` : "";
+  const quick = cur.filter((g) => g.brand === "NVIDIA").sort(ord).map((g) => { const q = buyQuery(g); return `<li><b>${esc(shortName(g.name).replace(/ Laptop GPU$/, ""))}</b> ${STORES.IN.laptop.slice(0, 3).map(([n, f]) => ext(f(q), n)).join(" · ")}</li>`; }).join("");
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "guides/")}">Guides</a></nav>
+    <div class="page-head"><p class="eyebrow">Laptops</p><h1>Laptop GPUs: specs, power limits and where to buy</h1>
+      <p class="lead">Every laptop graphics chip in the database, from budget RTX 2050 and RTX 3050 laptops to the RTX 5090, plus the integrated graphics in thin-and-light laptops.</p>
+      <div class="meta"><span>${lap.length} laptop GPUs</span><span>Updated ${esc(D.updated)}</span></div></div>
+    <div class="section"><h2>Before you buy a gaming laptop</h2><ul class="facts">
+      <li><b>The power limit matters as much as the name.</b> Laptop makers choose how much power the GPU gets (TGP). An RTX 5060 at 45 W can be far slower than the same RTX 5060 at 100 W. Look for the TGP in the laptop's spec sheet or review.</li>
+      <li><b>Get at least 8 GB of graphics memory for new games.</b> 4 GB and 6 GB GPUs (RTX 2050, RTX 3050, RTX 4050) run out of memory in many recent games at higher settings.</li>
+      <li><b>Integrated graphics share the laptop's RAM.</b> For chips like the Radeon 890M or Arc B390, buy a model with fast dual-channel memory and at least 16 GB.</li>
+      <li><b>Read laptop reviews, not GPU reviews.</b> Cooling and power differ between models. Each GPU's page links to laptop review sites such as Notebookcheck.</li></ul></div>
+    ${tbl("Current laptop GPUs", "", cur)}
+    ${tbl("Integrated graphics", "Built into the processor, with no separate graphics memory. Good for light gaming and long battery life.", ig)}
+    ${tbl("Previous generations", "Still sold in many budget and discounted laptops, especially in India.", old)}
+    <div class="section"><h2>Shop RTX 50 laptops in India</h2><p class="sub">Search links only. GPU Atlas isn't paid for them and doesn't track clicks. More shops, and the US and UK, are on each GPU's page.</p><ul class="plain shop-quick">${quick}</ul></div>`;
+  return layout({ title: "Laptop GPUs: RTX 50, RTX 40, RTX 30 and integrated graphics compared — GPU Atlas", desc: `Specs, power limits (TGP) and memory for ${lap.length} laptop GPUs from NVIDIA, AMD and Intel, with links to find laptops in India, the US and the UK.`, canonical: `${SITE}/laptop-gpus/`, depth, body, og: null, active: "laptops" });
 }
 
 function productPage(g) {
@@ -196,7 +281,7 @@ function productPage(g) {
         <div>
           <p class="eyebrow">${esc(g.brand)} · ${esc(D.SEGMENTS[g.seg])} · ${esc(g.arch)}</p>
           <h1>${esc(g.name)}</h1>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge(g.status)}<span class="sub">${esc(fmtDate(g.launch))}${g.msrp ? ` · ${esc(money(g.msrp, "US"))} at launch (US)` : ""}</span></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge(g.status)}<span class="sub">${esc(fmtDate(g.launch))}${g.msrp ? ` · ${esc(money(g.msrp, "US"))} at launch (US)` : ""}</span><span class="sub gc-page" hidden></span></div>
           <div class="checked">${g.checked ? `<span class="ok">Specs last checked ${esc(fmtDate(g.checked))}</span>` : `<span class="warn">Not yet re-checked against the official spec page</span>`}${g.checkNote ? `<span>${esc(g.checkNote)}</span>` : ""}<a href="${esc(issue)}" rel="noopener" target="_blank">Report an error</a></div>
         </div>
         <div class="actions"><button class="btn primary" id="cmpBtn" data-id="${esc(g.id)}" data-href="${dir(p) || "./"}#compare">Add to compare</button>${inRow(g) && !inRow(g).oos ? `<button class="btn" id="watchBtn" type="button" aria-pressed="false" data-id="${esc(g.id)}" data-v="${inRow(g).v}">Watch India price</button><p class="sub watch-note" id="watchNote" hidden></p>` : ""}</div>
@@ -213,13 +298,14 @@ function productPage(g) {
           ${street}
           ${groups}
           ${variants}
+          ${buyHtml(g)}
           ${(() => { const f = faqFor(g); return f.length ? `<section class="spec-group faq"><h3>Common questions</h3>${f.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>` : ""; })()}
         </div>
         <aside>
           ${siblings.length > 1 ? `<div class="panel"><h3>${esc(g.series)} family</h3><ul>${siblings.map((x) => `<li class="${x === g ? "here" : ""}">${x === g ? esc(x.name) : `<a href="${link(x)}">${esc(x.name)}</a>`}</li>`).join("")}</ul></div>` : ""}
           ${similar.length ? `<div class="panel"><h3>Similar launch price</h3><ul>${similar.map((x) => `<li><a href="${link(x)}">${esc(x.name)}</a> <span class="sub">${esc(money(x.msrp, "US"))}</span></li>`).join("")}</ul></div>` : ""}
           ${vsFor(g).length ? `<div class="panel"><h3>Head-to-head</h3><ul>${vsFor(g).map((v) => `<li><a href="${dir(p + "compare/" + v.slug + "/")}">${esc(vsName(v))}</a></li>`).join("")}</ul></div>` : ""}
-          ${g.reviews && g.reviews.length ? `<div class="panel"><h3>Independent reviews</h3><ul>${g.reviews.map((r) => `<li class="src"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.outlet)}</a></li>`).join("")}</ul><p class="sub" style="margin-top:6px">For performance, read these rather than spec sheets. GPU Atlas does not copy benchmark results.</p></div>` : ""}
+          ${reviewsPanel(g)}
           <div class="panel"><h3>Sources</h3><ul>${sources.length ? sources.map((src) => `<li class="src">${src.u ? `<a href="${esc(src.u)}" target="_blank" rel="noopener">${esc(src.t)}</a>` : esc(src.t)}</li>`).join("") : "<li class='src'>Launch specifications</li>"}</ul></div>
         </aside>
       </div>
@@ -1007,23 +1093,25 @@ function faqFor(g) {
 function legalPage(kind) {
   const depth = 1;
   const today = fmtDate(BUILD_DATE);
-  const privacy = `<div class="page-head"><h1>Privacy</h1><p class="lead">GPU Atlas doesn't have accounts, ads or analytics, and doesn't use tracking cookies.</p><div class="meta"><span>Last updated ${esc(today)}</span></div></div>
+  const privacy = `<div class="page-head"><h1>Privacy</h1><p class="lead">${D.GOATCOUNTER ? "GPU Atlas doesn't have accounts or ads and doesn't use cookies. It counts page views with GoatCounter, which doesn't track you across sites." : "GPU Atlas doesn't have accounts, ads or analytics, and doesn't use tracking cookies."}</p><div class="meta"><span>Last updated ${esc(today)}</span></div></div>
     <div class="prose">
     <h2>What's stored on your device</h2><p>Your browser keeps a few settings locally so the site remembers them: light or dark theme, the country for prices, your database filters and the cards in your compare list. They stay in your browser, aren't sent to us, and you can clear them by clearing site data. The GPU finder doesn't store your answers; a link you copy from it contains only the answers you chose.</p>
     <h2>Hosting</h2><p>The site is hosted on GitHub Pages. Like any web host, GitHub receives your IP address and browser details when you load a page, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub's privacy statement</a>. Fonts and images are served from this site, not from third parties.</p>
+    ${D.GOATCOUNTER ? `<h2>Page view counts</h2><p>We count page views with <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter</a>, an open-source, privacy-friendly counter. It doesn't use cookies and doesn't store your IP address. For each view it records the page, the site you came from, your browser and operating system, screen size and country, so we can see which pages are useful. Counts are shown publicly on each page. If your browser sends a Do Not Track or Global Privacy Control signal, or you block the script, nothing is counted.</p>` : ""}
     <h2>Email</h2><p>If you email <a href="mailto:${esc(D.CONTACT)}">${esc(D.CONTACT)}</a>, for example to report an error, we use your message and address only to reply and to fix the site. We don't add you to a mailing list.</p>
-    <h2>Links to other sites</h2><p>Spec sheets link to manufacturers, reviews and price trackers. Those sites have their own privacy policies.</p>
-    <h2>Changes</h2><p>If this changes, for example if analytics or affiliate links are added, this page will say so and show a new date.</p></div>`;
+    <h2>Links to other sites</h2><p>Spec sheets link to manufacturers, reviews, price trackers and shops. Shop and review links are plain searches: they carry no affiliate codes and we don't track clicks. Some review links open a Google search limited to that site. Those sites have their own privacy policies.</p>
+    <h2>Changes</h2><p>If this changes, for example if affiliate links are added, this page will say so and show a new date.</p></div>`;
   const terms = `<div class="page-head"><h1>Terms of use</h1><p class="lead">GPU Atlas is a free reference. Please read the information on it with these terms in mind.</p><div class="meta"><span>Last updated ${esc(today)}</span></div></div>
     <div class="prose">
     <h2>Information only</h2><p>Specifications, prices and recommendations are provided for general information. We check figures against the sources listed on each page, but mistakes and changes happen. Before you buy, confirm details with the manufacturer or retailer.</p>
     <h2>Prices</h2><p>Launch prices are official prices at release. Street prices are dated snapshots from named sources and change often. GPU Atlas doesn't sell anything and isn't responsible for prices or offers on other sites.</p>
     <h2>Recommendations</h2><p>The GPU finder ranks cards using the rules explained on its page. It's a starting point, not professional advice; read independent reviews before deciding.</p>
+    <h2>Shop and review links</h2><p>Links to shops and review sites are provided for convenience. GPU Atlas doesn't sell anything, isn't paid for these links and doesn't endorse any seller. Product availability, prices, warranty and returns are between you and the shop.</p>
     <h2>Trademarks</h2><p>NVIDIA, GeForce, AMD, Radeon, Intel, Arc, Apple and other product names are trademarks of their owners. GPU Atlas is independent and not affiliated with or endorsed by them.</p>
     <h2>Using our content</h2><p>You're welcome to quote and link to GPU Atlas with a credit and a link to the page. Please don't copy the site or its data in bulk without asking.</p>
     <h2>No warranty</h2><p>The site is provided as is, without warranties. To the extent the law allows, GPU Atlas isn't liable for losses from using it.</p>
     <h2>Contact</h2><p>Questions or corrections: <a href="mailto:${esc(D.CONTACT)}">${esc(D.CONTACT)}</a>.</p></div>`;
-  return layout({ title: kind === "privacy" ? "Privacy — GPU Atlas" : "Terms of use — GPU Atlas", desc: kind === "privacy" ? "How GPU Atlas handles data: no accounts, ads, analytics or tracking cookies." : "Terms for using GPU Atlas, a free GPU reference.", canonical: `${SITE}/${kind}/`, depth, body: kind === "privacy" ? privacy : terms, og: null, active: "" });
+  return layout({ title: kind === "privacy" ? "Privacy — GPU Atlas" : "Terms of use — GPU Atlas", desc: kind === "privacy" ? (D.GOATCOUNTER ? "How GPU Atlas handles data: no accounts, ads or cookies; privacy-friendly page view counts." : "How GPU Atlas handles data: no accounts, ads, analytics or tracking cookies.") : "Terms for using GPU Atlas, a free GPU reference.", canonical: `${SITE}/${kind}/`, depth, body: kind === "privacy" ? privacy : terms, og: null, active: "" });
 }
 
 // ---------- build ----------
@@ -1043,6 +1131,7 @@ write("compare/index.html", vsIndex());
 for (const v of VS) write(`compare/${v.slug}/index.html`, vsPage(v));
 for (const b of BRANDS) write(`brands/${brandSlug(b)}/index.html`, brandPage(b));
 write("gpu-finder/index.html", finderPage());
+write("laptop-gpus/index.html", laptopPage());
 if (IN_NOW) { write("best-gpu-india/index.html", bestIndiaPage()); write("price-drops/index.html", priceDropsPage()); write("price-drops/feed.xml", priceFeed()); }
 write("architectures/index.html", archIndex());
 for (const a of ARCH_LIST) write(`architectures/${a.slug}/index.html`, archPage(a));
@@ -1061,6 +1150,7 @@ const urls = [
   { loc: `${SITE}/guides/`, lastmod: BUILD_DATE, pr: "0.8" },
   ...GUIDES.map((g) => ({ loc: `${SITE}/guides/${g.slug}/`, lastmod: BUILD_DATE, pr: "0.8" })),
   { loc: `${SITE}/gpu-finder/`, lastmod: BUILD_DATE, pr: "0.9" },
+  { loc: `${SITE}/laptop-gpus/`, lastmod: BUILD_DATE, pr: "0.9" },
   ...(IN_NOW ? [{ loc: BEST_URL, lastmod: IN_NOW.checked, pr: "0.9" }, { loc: DROPS_URL, lastmod: IN_NOW.checked, pr: "0.8" }] : []),
   { loc: `${SITE}/compare/`, lastmod: BUILD_DATE, pr: "0.7" },
   ...VS.map((v) => ({ loc: `${SITE}/compare/${v.slug}/`, lastmod: BUILD_DATE, pr: "0.7" })),

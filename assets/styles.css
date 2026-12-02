@@ -570,3 +570,15 @@ dl.arch-facts dt { font-size: 13px; color: var(--muted); } dl.arch-facts dd { ma
   .data.best td:nth-child(2){grid-column:1/-1;grid-row:2;margin-top:2px}
   .data.best td.num{grid-column:2;grid-row:1;text-align:right}
 }
+/* ---------- Where to buy, review links ---------- */
+.buy .buy-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.seg-btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer}
+.seg-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+[data-theme=dark] .seg-btn[aria-pressed="true"]{color:#0f1113}
+.buy-group h4{margin:12px 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+.buy-tabs:not([hidden]) ~ .buy-groups h4{display:none}
+.buy-links,.chips-links{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.buy-links a,.chips-links a{display:inline-block;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);text-decoration:none;font-size:14px}
+.chips-links a{padding:4px 10px;font-size:13px}
+.buy-links a:hover,.chips-links a:hover{border-color:var(--accent);color:var(--accent)}
+.panel .chips-links li{border:0;padding:0;margin:0}

@@ -92,6 +92,44 @@
     { brand: "Intel", name: "Xe-HPG (Alchemist)", year: "2022", process: "TSMC N6", namesake: "—", products: "Arc A-series", key: "Intel's first discrete gaming GPUs; XMX matrix engines and AV1 encode." },
     { brand: "Intel", name: "Xe2 (Battlemage)", year: "2024–26", process: "TSMC N5", namesake: "—", products: "Arc B580, B570, Arc Pro B-series", key: "Large per-core gains; 12–32 GB configurations." }
   );
+  // ---------- More laptop GPUs (common in budget and mid-range laptops sold in India) ----------
+  Object.assign(D.SOURCES, {
+    "nv-laptop30": { t: "NVIDIA — Compare GeForce RTX 30 Series laptop GPUs", u: "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/" },
+    "at-2050": { t: "AnandTech — NVIDIA announces GeForce RTX 2050, MX570 and MX550 for laptops", u: "https://anandtech.com/print/17124/nvidia-announces-geforce-rtx-2050-mx570-and-mx550-for-laptops-2022s-entry-level-geforce" },
+    "tg-2050": { t: "Tom's Guide — GeForce RTX 2050 laptop GPU specs", u: "https://www.tomsguide.com/news/nvidias-new-geforce-rtx-2050-gpus-are-better-than-they-sound" },
+    "tpu-890m": { t: "TechPowerUp GPU database — Radeon 890M", u: "https://techpowerup.com/gpu-specs/radeon-890m.c4224" },
+    "pcgh-890m": { t: "PC Games Hardware — Radeon 890M with RDNA 3.5", u: "https://www.pcgameshardware.de/Grafikkarten-Grafikkarte-97980/News/AMD-Radeon-890M-in-Spielen-1449892/" },
+    "pcg-b390": { t: "PC Gamer — Intel Core Ultra Series 3 mobile chips and the Arc B390", u: "https://www.pcgamer.com/hardware/processors/intels-new-top-end-core-ultra-series-3-mobile-chips-promise-up-to-77-percent-faster-igpu-gaming-performance-than-lunar-lake-and-come-with-a-whole-host-of-friends" },
+    "pcg-b390-test": { t: "PC Gamer — Panther Lake benchmarked: Arc B390 vs Arc 140V", u: "https://www.pcgamer.com/hardware/graphics-cards/fast-feisty-fabulous-ive-benchmarked-intels-new-panther-lake-processor-and-its-dragging-gaming-laptop-performance-out-of-integrated-graphics" },
+    "nbc-b390": { t: "Notebookcheck — Arc B390 performance analysis", u: "https://www.notebookcheck.net/Intel-Panther-Lake-Arc-B390-performance-and-efficiency-analysis-Intel-s-new-iGPU-trades-blows-with-the-Nvidia-GeForce-RTX-4050.1212582.0.html" },
+    "tt-b390": { t: "TweakTown — Arc B390 has 12 Xe3 cores, 50% more than Arc 140V", u: "https://www.tweaktown.com/news/109547/intels-new-arc-b390-gpu-on-panther-lake-cpus-beats-amd-and-qualcomm-up-to-77-faster-gaming/index.html" }
+  });
+  const shared = "Shared system memory";
+  function lap(o) { o.seg = "laptop"; o.msrp = null; o.prices = {}; L.push(o); return o; }
+  const nv30 = (id, name, launch, s, summary, extra) => lap(Object.assign({ id, name, brand: "NVIDIA", series: "RTX 30", arch: "Ampere", status: "previous", launch, specs: Object.assign({ process: "Samsung 8N", memType: "GDDR6" }, s), summary, checked: "2026-12-02", sources: ["nv-laptop30", "nv-laptop-compare"] }, extra || {}));
+  nv30("rtx-3080-ti-laptop", "GeForce RTX 3080 Ti Laptop GPU", "Jan 2022", { chip: "GA103", cuda: 7424, mem: 16, bus: 256, boostRange: "1,125–1,590", powerRange: "80–150 W" }, "Top Ampere laptop GPU with 16 GB.");
+  nv30("rtx-3080-laptop", "GeForce RTX 3080 Laptop GPU", "Jan 2021", { chip: "GA104", cuda: 6144, mem: 16, bus: 256, boostRange: "1,245–1,710", powerRange: "80–150 W" }, "Full GA104 for laptops; sold with 16 GB or 8 GB.", { variants: [{ name: "RTX 3080 Laptop GPU 8 GB", diff: "Same GPU with 8 GB of GDDR6." }] });
+  nv30("rtx-3070-ti-laptop", "GeForce RTX 3070 Ti Laptop GPU", "Jan 2022", { chip: "GA104", cuda: 5888, mem: 8, bus: 256, boostRange: "1,035–1,485", powerRange: "80–125 W" }, "Cut-down GA104 with 8 GB.");
+  nv30("rtx-3070-laptop", "GeForce RTX 3070 Laptop GPU", "Jan 2021", { chip: "GA104", cuda: 5120, mem: 8, bus: 256, boostRange: "1,290–1,620", powerRange: "80–125 W" }, "Mid-range Ampere laptop GPU with 8 GB.");
+  nv30("rtx-3060-laptop", "GeForce RTX 3060 Laptop GPU", "Jan 2021", { chip: "GA106", cuda: 3840, mem: 6, bus: 192, boostRange: "1,283–1,703", powerRange: "60–115 W" }, "Popular mid-range laptop GPU with 6 GB. Still found in discounted laptops.");
+  nv30("rtx-3050-ti-laptop", "GeForce RTX 3050 Ti Laptop GPU", "May 2021", { chip: "GA107", cuda: 2560, mem: 4, bus: 128, boostRange: "1,035–1,695", powerRange: "35–80 W" }, "Entry Ampere laptop GPU with only 4 GB, which limits newer games.");
+  nv30("rtx-3050-laptop", "GeForce RTX 3050 Laptop GPU", "May 2021", { chip: "GA107", cuda: 2048, mem: 4, bus: 128, boostRange: "990–1,740", powerRange: "35–80 W" }, "Budget laptop GPU still common in India. Check which version a laptop has: the 6 GB model is faster.",
+    { variants: [{ name: "RTX 3050 6GB Laptop GPU", diff: "2,560 CUDA cores and 6 GB on a 96-bit bus (2023 refresh). NVIDIA lists the RTX 3050 laptop family as 2,048–2,560 CUDA cores and 4 or 6 GB." }] });
+  lap({ id: "rtx-2050-laptop", name: "GeForce RTX 2050 Laptop GPU", brand: "NVIDIA", series: "RTX 20", arch: "Ampere", status: "previous", launch: "Dec 2021",
+    specs: { chip: "GA107", process: "Samsung 8N", cuda: 2048, mem: 4, memType: "GDDR6", bus: 64, powerRange: "30–45 W" },
+    summary: "Despite the RTX 20 name it uses an Ampere chip, with a narrow 64-bit memory bus. Found in budget laptops; best for light 1080p gaming.", sources: ["at-2050", "tg-2050"] });
+  lap({ id: "radeon-890m", name: "Radeon 890M (integrated)", brand: "AMD", series: "Radeon 800M", arch: "RDNA 3.5", status: "current", launch: "2024-07",
+    specs: { chip: "Strix Point (Ryzen AI 9 HX 370)", process: "TSMC 4 nm", cu: 16, sp: 1024, boost: 2900, memType: shared },
+    buyQ: "Ryzen AI 9 HX 370 laptop", summary: "AMD's integrated graphics in Ryzen AI 300 laptops. No separate graphics memory: it shares the laptop's RAM, so fast dual-channel memory matters.", sources: ["tpu-890m", "pcgh-890m"] });
+  lap({ id: "arc-140v", name: "Intel Arc 140V (integrated)", brand: "Intel", series: "Arc integrated", arch: "Xe2 (Battlemage)", status: "previous", launch: "2024-09",
+    specs: { chip: "Lunar Lake (Core Ultra 200V)", xe: 8, memType: shared }, buyQ: "Core Ultra 7 258V laptop",
+    summary: "Integrated graphics in Core Ultra 200V (Lunar Lake) thin-and-light laptops, with 8 Xe2 cores.", sources: ["tt-b390", "pcg-b390-test"] });
+  lap({ id: "arc-b390", name: "Intel Arc B390 (integrated)", brand: "Intel", series: "Arc integrated", arch: "Xe3 (Panther Lake)", status: "current", launch: "2026-01",
+    specs: { chip: "Panther Lake (Core Ultra X9 388H, X7 368H, X7 358H)", xe: 12, rtu: 12, l2: 16, memType: shared }, buyQ: "Core Ultra X7 358H laptop",
+    summary: "Intel's fastest integrated graphics, with 12 Xe3 cores, in Core Ultra Series 3 'X' processors. Reviewers measured it close to an entry RTX 4050 laptop GPU in some tests.",
+    variants: [{ name: "Arc B370", diff: "10 Xe3 cores, in the Core Ultra 5 338H." }], sources: ["pcg-b390", "nbc-b390", "tt-b390"] });
+  D.ARCHS.push({ brand: "Intel", name: "Xe3 (Panther Lake)", year: "2026", process: "—", namesake: "—", products: "Arc B390 and B370 integrated graphics", key: "Six Xe-cores per render slice, larger L2 cache; big gains for integrated graphics." });
+
   D.GLOSSARY.push(["Xe-cores and XMX (Intel)", "Intel groups its shader ALUs into Xe-cores of 128; XMX engines are its matrix units for AI and XeSS. Intel quotes AI throughput as INT8 TOPS."]);
 
   // ---------- Additional official regional launch prices ----------
@@ -173,6 +211,8 @@
   })();
   // Email alerts: set to the Buttondown username once the newsletter exists (empty = hide the signup form).
   D.NEWSLETTER = "";
+  // View counter: set to the GoatCounter site code (e.g. "gpuatlas" for gpuatlas.goatcounter.com). Empty = no counting at all.
+  D.GOATCOUNTER = "";
 
   // ---------- Verification status ----------
   // "checked": date the core specs were last compared against an official vendor page or a sourced spec table.
