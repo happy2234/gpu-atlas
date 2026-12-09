@@ -56,11 +56,11 @@ function footerHtml(p, app = false) {
   const g = (sl) => dir(`${p}guides/${sl}/`);
   return `<footer class="site-footer">
     <div class="container footer-grid">
-      <div class="f-brand"><img class="brand-logo on-light" src="${p}assets/brand/logo-light.png" alt="GPU Atlas" width="152" height="28"><img class="brand-logo on-dark" src="${p}assets/brand/logo-dark.png" alt="" aria-hidden="true" width="151" height="28">
-        <p>Independent GPU reference: specifications from official sources, launch prices by country, and a finder that helps you choose.</p></div>
+      <div class="f-brand"><img class="brand-logo on-light" src="${p}assets/brand/logo-light.png" alt="GPU Atlas" width="152" height="28"><img class="brand-logo on-dark" src="${p}assets/brand/logo-dark.png" loading="lazy" alt="" aria-hidden="true" width="151" height="28">
+        <p>Independent GPU reference: specifications with a source for every number, prices by country, and tools that help you choose.</p></div>
       <div class="f-col"><h4>Explore</h4>${L(app ? "#database" : dir(p) || "./", "GPU database")}${L(dir(`${p}gpu-finder/`), "GPU finder")}${L(app ? "#compare" : `${dir(p)}#compare`, "Compare tool")}${L(dir(`${p}compare/`), "Head-to-heads")}${L(dir(`${p}ai-checker/`), "AI model checker")}${L(dir(`${p}architectures/`), "Architectures")}${L(dir(`${p}glossary/`), "Glossary")}</div>
       <div class="f-col"><h4>Brands</h4>${BRANDS.map((b) => L(dir(`${p}brands/${brandSlug(b)}/`), b)).join("")}</div>
-      <div class="f-col"><h4>Guides</h4>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(dir(`${p}gpu-price-ranking/`), "GPU price rankings")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
+      <div class="f-col"><h4>Guides</h4>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(dir(`${p}gpu-price-ranking/`), "GPU price rankings")}${L(dir(`${p}gpu-prices-by-country/`), "GPU prices by country")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
       <div class="f-col"><h4>GPU Atlas</h4>${L(dir(`${p}about/`), "About")}${L(`mailto:${D.CONTACT}`, "Contact")}${L(dir(`${p}privacy/`), "Privacy")}${L(dir(`${p}terms/`), "Terms")}</div>
     </div>
     <div class="container footer-base"><span>© ${BUILD_DATE.slice(0, 4)} GPU Atlas · Data updated ${esc(D.updated)}</span><span id="gcViews" class="gc-views" hidden></span><span>Not affiliated with NVIDIA, AMD, Intel or Apple. Product names are trademarks of their owners.</span></div>${D.GOATCOUNTER ? `
@@ -107,7 +107,7 @@ ${jsonld ? `  <script type="application/ld+json">${JSON.stringify(jsonld).replac
 <body>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="${dir(p) || "./"}"><img class="brand-logo on-light" src="${p}assets/brand/logo-light.png" alt="GPU Atlas" width="163" height="30"><img class="brand-logo on-dark" src="${p}assets/brand/logo-dark.png" alt="" aria-hidden="true" width="162" height="30"></a>
+      <a class="brand" href="${dir(p) || "./"}" aria-label="GPU Atlas home"><img class="brand-logo on-light" src="${p}assets/brand/logo-light.png" alt="GPU Atlas" width="163" height="30"><img class="brand-logo on-dark" src="${p}assets/brand/logo-dark.png" loading="lazy" alt="" aria-hidden="true" width="162" height="30"></a>
       <nav class="nav" aria-label="Main">${nav.map(([l, h, k]) => `<a href="${h}"${k === "finder" ? ' class="cta"' : ""}${k === active ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
       <button class="icon-btn" id="themeBtn" type="button">Theme</button>
     </div>
@@ -189,7 +189,7 @@ function buyHtml(g) {
   const groups = Object.entries(STORES).map(([cc, st]) => `<div class="buy-group" data-cc="${cc}"><h4>${esc(st.label)}</h4><ul class="buy-links">${st[kind].map(([n, f]) => `<li>${ext(f(q), n)}</li>`).join("")}</ul></div>`).join("");
   return `<section class="spec-group buy" id="where-to-buy"><h3>${g.seg === "laptop" ? "Find laptops with this GPU" : "Where to buy"}</h3>
     <p class="sub">Each link searches the shop for “${esc(q)}”. GPU Atlas isn't paid for these links and doesn't track clicks. ${g.seg === "laptop" ? "Check each laptop's GPU power limit (TGP) and memory in its spec sheet: the same GPU can be much slower in a thin laptop." : "Buy from authorised sellers and check the warranty and exact model before you pay."}</p>
-    <div class="buy-tabs" role="tablist" hidden>${Object.entries(STORES).map(([cc, st]) => `<button type="button" class="seg-btn" data-cc="${cc}" aria-pressed="false">${esc(st.label)}</button>`).join("")}</div>
+    <div class="buy-tabs" role="group" aria-label="Choose country" hidden>${Object.entries(STORES).map(([cc, st]) => `<button type="button" class="seg-btn" data-cc="${cc}" aria-pressed="false">${esc(st.label)}</button>`).join("")}</div>
     <div class="buy-groups">${groups}</div></section>`;
 }
 function reviewsPanel(g) {
@@ -214,7 +214,7 @@ function laptopPage() {
   const rows = (list) => list.sort(ord).map((g) => `<tr><td><a class="model-link" href="${link(g)}">${esc(g.name)}</a><div class="sub">${esc(g.summary || "")}</div></td><td class="num">${igpu(g) ? "Shared" : g.specs.mem ? `${g.specs.mem} GB` : "—"}${g.specs.bus ? `<div class="sub">${g.specs.bus}-bit</div>` : ""}</td><td class="num">${esc(g.specs.powerRange || (igpu(g) ? "Part of the processor" : "—"))}</td><td>${esc(cores(g))}</td><td><a href="${link(g)}#where-to-buy">Find laptops</a></td></tr>`).join("");
   const head = `<thead><tr><th>GPU</th><th>Memory</th><th>Power range (TGP)</th><th>Cores</th><th></th></tr></thead>`;
   const cur = lap.filter((g) => g.status === "current" && !igpu(g)), ig = lap.filter(igpu), old = lap.filter((g) => g.status !== "current" && !igpu(g));
-  const tbl = (h, sub, list) => list.length ? `<div class="section"><h2>${h}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}<div class="table-wrap"><table class="data">${head}<tbody>${rows(list)}</tbody></table></div></div>` : "";
+  const tbl = (h, sub, list) => list.length ? `<div class="section"><h2>${h}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data">${head}<tbody>${rows(list)}</tbody></table></div></div>` : "";
   const quick = cur.filter((g) => g.brand === "NVIDIA").sort(ord).map((g) => { const q = buyQuery(g); return `<li><b>${esc(shortName(g.name).replace(/ Laptop GPU$/, ""))}</b> ${STORES.IN.laptop.slice(0, 3).map(([n, f]) => ext(f(q), n)).join(" · ")}</li>`; }).join("");
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "guides/")}">Guides</a></nav>
     <div class="page-head"><p class="eyebrow">Laptops</p><h1>Laptop GPUs: specs, power limits and where to buy</h1>
@@ -330,7 +330,7 @@ function productPage(g) {
 function priceCell(g, code) { const v = priceIn(g, code); return v == null ? `<span class="dim">—</span>` : esc(money(v, code)); }
 function tableRows(rows, cols, depth) {
   const p = up(depth);
-  return `<div class="table-wrap"><table class="data"><thead><tr>${cols.map((c) => `<th class="${c.n ? "n" : ""}">${esc(c.h)}</th>`).join("")}</tr></thead><tbody>${rows.map((g) => `<tr style="cursor:default">${cols.map((c) => `<td class="${c.n ? "n" : ""}">${c.f(g, p)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  return `<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr>${cols.map((c) => `<th class="${c.n ? "n" : ""}">${esc(c.h)}</th>`).join("")}</tr></thead><tbody>${rows.map((g) => `<tr style="cursor:default">${cols.map((c) => `<td class="${c.n ? "n" : ""}">${c.f(g, p)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 const colModel = { h: "Model", f: (g, p) => `<a class="model-link" href="${p}gpu/${g.id}/${SUF}">${esc(g.name)}</a><div class="sub"><span class="brand-tag ${g.brand.toLowerCase()}">${esc(g.brand)}</span> ${esc(g.series)}</div>` };
 const colMem = { h: "Memory", n: 1, f: (g) => `${esc(memText(g) || "—")}${typeof g.specs.mem === "number" && g.specs.memType ? `<div class="sub">${esc(g.specs.memType.split(" (")[0])}</div>` : ""}` };
@@ -366,7 +366,7 @@ function ladderChart(g, link) {
   }).join("");
   const axis = ticks.map((t) => `<line x1="${L + sx(t)}" x2="${L + sx(t)}" y1="${top}" y2="${H - 20}" class="grid"/><text x="${L + sx(t)}" y="${H - 4}" text-anchor="middle" class="t3 num">${esc(money(t, "US"))}</text>`).join("");
   return `<section class="spec-group"><h3>Price ladder: ${esc(g.series)} family</h3>
-    <figure class="viz"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="US launch prices of the ${esc(g.series)} family, ${esc(g.name)} highlighted">${axis}${rows}</svg>
+    <figure class="viz"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="US launch prices of the ${esc(g.series)} family, ${esc(g.name)} highlighted">${axis}${rows}</svg>
     <figcaption class="sub">US launch prices (official MSRP at release). Select a bar to open that spec sheet.</figcaption></figure></section>`;
 }
 
@@ -414,7 +414,7 @@ function timelineChart(depth) {
     `<a href="${p}gpu/${g.id}/${SUF}"><g class="pt"><title>${esc(g.name)} — ${esc(money(g.msrp, "US"))}, ${esc(fmtDate(g.launch))}</title><circle cx="${sx(t(g))}" cy="${sy(g.msrp)}" r="11" class="hit"/>${shape(k, sx(t(g)), sy(g.msrp), "m-" + c)}</g></a>`).join("")).join("");
   const legend = `<div class="viz-legend">${BRAND_SERIES.map(([b, c, k]) => `<span><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true">${shape(k, 0, 0, "m-" + c)}</svg>${b}</span>`).join("")}</div>`;
   const table = `<details class="viz-table"><summary>Show the data as a table</summary>${tableRows(pts.slice().sort((a, b) => a.launch < b.launch ? -1 : 1), [colModel, colLaunch, colUS], depth)}</details>`;
-  return `<figure class="viz">${legend}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="US launch price of desktop graphics cards by launch date and brand, logarithmic price scale"><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="axis"/>${grid}${marks}</svg>
+  return `<figure class="viz">${legend}<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="US launch price of desktop graphics cards by launch date and brand, logarithmic price scale"><line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="axis"/>${grid}${marks}</svg>
     <figcaption class="sub">Each mark is one desktop card at its official US launch price; the price axis is logarithmic so budget and flagship cards are both readable. Hover a mark for details, or select it to open the spec sheet. Apple chips are not included because Apple does not sell its GPUs separately.</figcaption>${table}</figure>`;
 }
 
@@ -462,8 +462,8 @@ function vsPage(v) {
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "compare/")}">Comparisons</a></nav>
     <div class="page-head"><p class="eyebrow">Head-to-head</p><h1>${esc(a.name)} vs ${esc(b.name)}</h1><div class="meta"><span>Updated ${esc(D.updated)}</span><span>Specifications from official sources</span></div></div>
     <div class="section"><h2>Key differences</h2><ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>
-    <div class="section"><h2>Specifications</h2><div class="table-wrap"><table class="data vs"><thead><tr><th></th><th><a href="${link(a)}">${esc(a.name)}</a></th><th><a href="${link(b)}">${esc(b.name)}</a></th></tr></thead><tbody>${rows}</tbody></table></div><p class="sub" style="margin-top:8px">Values in bold differ between the two. A dash means the spec does not apply to that brand.</p></div>
-    ${priceRows ? `<div class="section"><h2>Launch price by country</h2><div class="table-wrap"><table class="data vs"><thead><tr><th></th><th>${esc(shortName(a.name))}</th><th>${esc(shortName(b.name))}</th></tr></thead><tbody>${priceRows}</tbody></table></div></div>` : ""}
+    <div class="section"><h2>Specifications</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th></th><th><a href="${link(a)}">${esc(a.name)}</a></th><th><a href="${link(b)}">${esc(b.name)}</a></th></tr></thead><tbody>${rows}</tbody></table></div><p class="sub" style="margin-top:8px">Values in bold differ between the two. A dash means the spec does not apply to that brand.</p></div>
+    ${priceRows ? `<div class="section"><h2>Launch price by country</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th></th><th>${esc(shortName(a.name))}</th><th>${esc(shortName(b.name))}</th></tr></thead><tbody>${priceRows}</tbody></table></div></div>` : ""}
     ${rev(a) || rev(b) ? `<div class="section"><h2>Independent reviews</h2><ul class="plain">${rev(a)}${rev(b)}</ul></div>` : ""}
     <div class="section"><p>Not sure which to pick? Try the <a href="${dir(p + "gpu-finder/")}">GPU finder</a>. Full spec sheets: <a href="${link(a)}">${esc(a.name)}</a> · <a href="${link(b)}">${esc(b.name)}</a>.</p>
     ${more.length ? `<p class="sub">More comparisons: ${more.map((x) => `<a href="${dir(p + "compare/" + x.slug + "/")}">${esc(vsName(x))}</a>`).join(" · ")}</p>` : ""}</div>`;
@@ -695,7 +695,7 @@ const GUIDES = [
       const cell = (list) => list.length ? list.map((g) => `<a class="model-link" href="../../gpu/${g.id}/${SUF}">${esc(g.name.replace(/^(GeForce|Radeon|Intel) /, ""))}</a> <span class="sub">${esc(money(g.msrp, "US"))} · ${esc(memText(g) || "")}</span>`).join("<br>") : `<span class="dim">—</span>`;
       const rows = bands.map(([lo, hi, label]) => `<tr style="cursor:default"><td><b>${label}</b></td>${brands.map((b) => `<td style="white-space:normal">${cell(LIST.filter((g) => isCurrentDesktop(g) && g.brand === b && g.msrp && g.msrp >= lo && g.msrp < hi).sort((x, y) => x.msrp - y.msrp))}</td>`).join("")}</tr>`).join("");
       return `<p class="lead">Current desktop graphics cards from each brand, grouped by US launch price. Core counts are not comparable across brands; use the linked spec sheets and independent reviews for performance.</p>
-        <div class="section"><div class="table-wrap"><table class="data"><thead><tr><th>Launch price</th>${brands.map((b) => `<th>${b}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+        <div class="section"><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Launch price</th>${brands.map((b) => `<th>${b}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
     }
   }
 ];
@@ -757,7 +757,7 @@ function bestIndiaPage() {
       <p class="lead">One pick for each budget, chosen from current cards at the prices Indian shops are actually charging, not launch prices. Updated every month.</p>
       <div class="meta"><span>Prices checked ${esc(fmtDate(IN_NOW.checked))}</span><span>${inPool.length} cards compared</span><a href="${dir(p + "price-drops/")}">Price tracker &amp; alerts</a><a href="${dir(p + "gpu-price-ranking/")}">Price rankings</a></div></div>
     <div class="best-layout">
-      <div class="table-wrap"><table class="data best"><thead><tr><th>Budget</th><th>Best pick</th><th>Price today</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data best"><thead><tr><th>Budget</th><th>Best pick</th><th>Price today</th></tr></thead><tbody>${rows}</tbody></table></div>
       <figure class="share-card"><img src="${SHARE_FILE}" width="540" height="675" alt="Best GPU for every budget in India, ${esc(IN_ED.label)}: ${esc(IN_PICKS.map((x) => `${x.label}, ${sn(x.pick)} at ${inr(inRow(x.pick).v)}`).join("; "))}" loading="lazy">
         <figcaption><a class="btn primary" href="${SHARE_FILE}" download>Download image</a>
           <a class="btn" href="https://wa.me/?text=${encodeURIComponent(shareText + " " + BEST_URL)}" target="_blank" rel="noopener">Share on WhatsApp</a>
@@ -770,7 +770,7 @@ function bestIndiaPage() {
       <li><b>Check reviews before you buy.</b> GPU Atlas doesn't copy benchmark results. Every card's page links to independent reviews.</li></ul>
       <p class="sub">Not sure which budget is right? The <a href="${dir(p + "gpu-finder/")}">GPU finder</a> asks what you play and suggests a card, with Indian street prices switched on.</p></div>
     <div class="section"><h2>Every card's price in India today</h2><p class="sub">Street price against NVIDIA's official India launch price, where one was published. Memory shortages pushed prices far above launch prices during 2026.</p>
-      <div class="table-wrap"><table class="data"><thead><tr><th>Card</th><th>Street price</th><th>India launch price</th><th>Change</th><th>Checked</th></tr></thead><tbody>${priceRows}</tbody></table></div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Card</th><th>Street price</th><th>India launch price</th><th>Change</th><th>Checked</th></tr></thead><tbody>${priceRows}</tbody></table></div></div>
     <div class="section callout-plain"><h2>Get next month's prices</h2><p>We update this page at the start of every month. <a href="${dir(p + "price-drops/")}">Follow the price tracker</a> to get the new prices by ${D.NEWSLETTER ? "email or " : ""}RSS, or watch a specific card from its page.</p></div>`;
   return layout({ title: `Best graphics card for every budget in India (${IN_ED.label}) — GPU Atlas`, desc: `The best GPU at every budget from ₹40,000 to no limit, picked from current NVIDIA, AMD and Intel cards at real Indian street prices checked ${fmtDate(IN_NOW.checked)}.`, canonical: BEST_URL, depth, body, og: hasOg("best-gpu-india") ? "best-gpu-india" : null, active: "guides",
     jsonld: [{ "@context": "https://schema.org", "@type": "Article", headline: `Best graphics card for every budget in India (${IN_ED.label})`, dateModified: IN_NOW.checked, image: `${BEST_URL}${SHARE_FILE}`, publisher: { "@type": "Organization", name: "GPU Atlas" }, mainEntityOfPage: BEST_URL },
@@ -791,12 +791,12 @@ function priceDropsPage() {
   const depth = 1, p = up(depth);
   const link = (g) => `${p}gpu/${g.id}/${SUF}`;
   const rows = snapshotRows(IN_NOW, IN_PREV);
-  const table = `<div class="table-wrap"><table class="data"><thead><tr><th>Card</th><th>Now</th><th>${IN_PREV ? "Last month" : "Previous"}</th><th>Change</th></tr></thead><tbody>${rows.map((x) => {
+  const table = `<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Card</th><th>Now</th><th>${IN_PREV ? "Last month" : "Previous"}</th><th>Change</th></tr></thead><tbody>${rows.map((x) => {
     const c = x.was != null ? pct(x.r.v, x.was) : null;
     return `<tr><td><a class="model-link" href="${link(x.g)}">${esc(x.g.name)}</a>${x.r.note ? `<div class="sub">${esc(x.r.note)}</div>` : ""}</td><td class="num">${esc(inr(x.r.v))}</td><td class="num">${x.was != null ? esc(inr(x.was)) : `<span class="dim">—</span>`}</td><td class="num">${c == null ? `<span class="dim">New</span>` : `<span class="${c < 0 ? "down" : c > 0 ? "up" : ""}">${esc(changeTxt(x.r.v, x.was))}</span>`}</td></tr>`;
   }).join("")}</tbody></table></div>`;
   const history = IN_HIST.length > 1 ? (() => { const months = IN_HIST.slice(-6); const ids = Object.keys(IN_NOW.prices).filter((id) => BY_ID[id]);
-    return `<div class="section"><h2>Price history</h2><div class="table-wrap"><table class="data"><thead><tr><th>Card</th>${months.map((m) => `<th id="${m.month}">${esc(fmtDate(m.checked))}</th>`).join("")}</tr></thead><tbody>${ids.map((id) => `<tr><td><a class="model-link" href="${link(BY_ID[id])}">${esc(BY_ID[id].name)}</a></td>${months.map((m) => `<td class="num">${m.prices[id] ? esc(inr(m.prices[id].v)) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`; })() : "";
+    return `<div class="section"><h2>Price history</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Card</th>${months.map((m) => `<th id="${m.month}">${esc(fmtDate(m.checked))}</th>`).join("")}</tr></thead><tbody>${ids.map((id) => `<tr><td><a class="model-link" href="${link(BY_ID[id])}">${esc(BY_ID[id].name)}</a></td>${months.map((m) => `<td class="num">${m.prices[id] ? esc(inr(m.prices[id].v)) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`; })() : "";
   const watchData = Object.fromEntries(rows.map((x) => [x.g.id, [x.g.name, x.r.v, link(x.g)]]));
   const form = D.NEWSLETTER ? `<form class="alert-form" action="https://buttondown.com/api/emails/embed-subscribe/${esc(D.NEWSLETTER)}" method="post" target="_blank">
       <label for="amail">Email address</label><div class="alert-row"><input id="amail" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><button class="btn primary" type="submit">Email me new prices</button></div>
@@ -870,6 +870,7 @@ function bestOgSvg() {
 
 // ---------- GPU price rankings ----------
 const usd = (v) => money(v, "US");
+const RANK_JS = '<script>document.querySelectorAll(".rank-wrap").forEach(function(w){var ol=w.querySelector("ol"),num=function(){[].forEach.call(ol.children,function(li,i){li.querySelector(".rk-n").textContent=i+1;});};\n      var order=function(dir){var li=[].slice.call(ol.children).sort(function(a,b){return (dir==="asc"?1:-1)*(a.getAttribute("data-v")-b.getAttribute("data-v"));});li.forEach(function(x){ol.appendChild(x);});num();\n        w.querySelectorAll(".rank-sort button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-dir")===dir);});};\n      w.querySelectorAll(".rank-sort button").forEach(function(b){b.addEventListener("click",function(){order(b.getAttribute("data-dir"));});});order(ol.getAttribute("data-dir"));});</script>';
 function rankList(id, rows, opts = {}) {
   // rows: [{name, href, sub, v, show, note}] ; v drives order and bar length (linear, honest scale)
   const max = Math.max(...rows.map((r) => r.v));
@@ -916,7 +917,7 @@ function rankingPage() {
   const gEdge = edge.length ? rankList("r-edge", edge.map((g) => ({ name: g.name, href: link(g), v: g.msrp, show: usd(g.msrp), sub: `${esc(memText(g) || "")} · launch price` }))) : "";
   const cheapest = inCards[0], dearest = inCards[inCards.length - 1], bestAi = aiIN[0];
   const sec = (id, h, lead, inner) => `<section class="section rank-sec" id="${id}"><h2>${h}</h2>${lead ? `<p class="sub">${lead}</p>` : ""}${inner}</section>`;
-  const toc = [["gaming", "Gaming cards"], ["ai-value", "Best value for AI"], ["workstation", "Workstation"], ["ai-pcs", "AI PCs & Macs"], ["laptops", "Laptop GPUs"], ["data-center", "Data center"], ["edge", "Edge"]].filter(([id]) => id !== "edge" || gEdge);
+  const toc = [["../gpu-prices-by-country/", "By country"], ["gaming", "Gaming cards"], ["ai-value", "Best value for AI"], ["workstation", "Workstation"], ["ai-pcs", "AI PCs & Macs"], ["laptops", "Laptop GPUs"], ["data-center", "Data center"], ["edge", "Edge"]].filter(([id]) => id !== "edge" || gEdge);
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "price-drops/")}">Prices</a></nav>
     <div class="page-head"><p class="eyebrow">Rankings</p><h1>GPU price rankings: cheapest to most expensive</h1>
       <p class="lead">Gaming cards, workstation cards, AI PCs, Macs, laptop GPUs and data-center chips, ranked by price. Every figure is dated and linked to where it came from.</p>
@@ -926,7 +927,7 @@ function rankingPage() {
       ${dearest ? `<a class="vs-card" href="${link(dearest)}"><span class="vs-budget">Most expensive card in India today</span><b>${esc(dearest.name)}</b><span class="vs-price">${esc(inr(inRow(dearest).v))}</span></a>` : ""}
       ${bestAi ? `<a class="vs-card" href="${bestAi.href || "#ai-value"}"><span class="vs-budget">Cheapest GPU memory for AI in India</span><b>${esc(bestAi.name)}</b><span class="vs-price">${esc(inr(bestAi.v))}/GB</span></a>` : ""}
     </div>
-    <nav class="rank-toc" aria-label="Categories">${toc.map(([id, l]) => `<a href="#${id}">${l}</a>`).join("")}</nav>
+    <nav class="rank-toc" aria-label="Categories">${toc.map(([id, l]) => `<a href="${id.startsWith("../") ? dir(p + id.slice(3)) : "#" + id}">${l}</a>`).join("")}</nav>
     ${sec("gaming", "Gaming graphics cards", "", `<h3>In India: today's lowest street price</h3><p class="sub">Lowest new-card listing tracked by GPUPrix India, including GST. Updated every month on the <a href="${dir(p + "price-drops/")}">price tracker</a>.</p>${gIN}<h3>Official US launch price</h3><p class="sub">What NVIDIA, AMD and Intel announced at launch. Street prices in 2026 are often much higher.</p>${gUS}`)}
     ${sec("ai-value", "Best value for local AI: price per GB of memory", "For running AI models, memory size matters most. This divides each price by its graphics memory. Macs count about 75% of their unified memory, the share macOS lets the GPU use by default. It's a value measure, not a speed ranking: check the <a href=\"" + dir(p + "ai-checker/") + "\">AI checker</a> for what fits.", `<h3>In India</h3>${gAiIN}<h3>In the US</h3>${gAiUS}`)}
     ${sec("workstation", "Workstation cards", "NVIDIA doesn't publish prices for most RTX PRO cards, so these are NVIDIA's own store price or dated retail listings, labelled on each row. Official launch prices are used where they exist.", gWS)}
@@ -939,12 +940,80 @@ function rankingPage() {
       <li><b>Price is not performance.</b> A higher price doesn't always mean a faster card, and GPU Atlas doesn't copy benchmark results. Each card's page links to independent reviews.</li>
       <li><b>Bars are to scale.</b> Each bar's length is proportional to its value within that list.</li>
       <li><b>Spotted something out of date?</b> Email <a href="mailto:${esc(D.CONTACT)}">${esc(D.CONTACT)}</a>.</li></ul></div>
-    <script>document.querySelectorAll(".rank-wrap").forEach(function(w){var ol=w.querySelector("ol"),num=function(){[].forEach.call(ol.children,function(li,i){li.querySelector(".rk-n").textContent=i+1;});};
-      var order=function(dir){var li=[].slice.call(ol.children).sort(function(a,b){return (dir==="asc"?1:-1)*(a.getAttribute("data-v")-b.getAttribute("data-v"));});li.forEach(function(x){ol.appendChild(x);});num();
-        w.querySelectorAll(".rank-sort button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-dir")===dir);});};
-      w.querySelectorAll(".rank-sort button").forEach(function(b){b.addEventListener("click",function(){order(b.getAttribute("data-dir"));});});order(ol.getAttribute("data-dir"));});</script>`;
-  return layout({ title: "GPU price rankings 2026: cheapest to most expensive graphics cards, AI PCs and workstations — GPU Atlas", desc: `Every GPU ranked by price: gaming cards at Indian street prices and US launch prices, price per GB for AI, workstation cards, AI PCs and Macs, laptop GPUs and data-center chips. Updated ${D.updated}.`, canonical: `${SITE}/gpu-price-ranking/`, depth, body, og: null, active: "prices",
+    ${RANK_JS}`;
+  return layout({ title: "GPU price rankings 2026: cheapest to most expensive graphics cards, AI PCs and workstations — GPU Atlas", desc: `Every GPU ranked by price: gaming cards at Indian street prices and US launch prices, price per GB for AI, workstation cards, AI PCs and Macs, laptop GPUs and data-center chips. Updated ${D.updated}.`, canonical: `${SITE}/gpu-price-ranking/`, depth, body, og: hasOg("gpu-price-ranking") ? "gpu-price-ranking" : null, active: "prices",
     jsonld: { "@context": "https://schema.org", "@type": "ItemList", name: "Graphics cards in India ranked by street price", itemListElement: inCards.map((g, i) => ({ "@type": "ListItem", position: i + 1, name: g.name, url: gpuUrl(g.id) })) } });
+}
+
+// ---------- GPU prices by country ----------
+function countryData() {
+  const C = D.COUNTRY_PRICES; if (!C) return null;
+  const fx = C.fx.perEUR, toUSD = (v, cur) => (v / fx[cur]) * fx.USD;
+  const ids = Object.keys(C.prices).filter((id) => BY_ID[id]);
+  const local = (cc, id) => cc === "IN" ? (inRow(BY_ID[id]) && !inRow(BY_ID[id]).oos ? inRow(BY_ID[id]).v : null) : C.prices[id][cc] ?? null;
+  const rows = C.countries.map((c) => {
+    const items = ids.map((id) => { const v = local(c.cc, id); if (v == null) return null; const usdv = toUSD(v, c.cur), us = C.prices[id].US; const pre = usdv / (1 + (C.vat[c.cc] || 0)); return { id, v, usd: usdv, pre, ratio: usdv / us, ratioPre: pre / us }; }).filter(Boolean);
+    const avg = (k) => items.reduce((a, x) => a + x[k], 0) / items.length;
+    return { ...c, items, index: Math.round(avg("ratio") * 100), indexPre: Math.round(avg("ratioPre") * 100) };
+  }).filter((r) => r.items.length >= 3);
+  return { C, ids, rows, toUSD };
+}
+function countryPage() {
+  const X = countryData(); if (!X) return null;
+  const { C, ids, rows } = X, depth = 1, p = up(depth);
+  const link = (g) => `${p}gpu/${g.id}/${SUF}`;
+  const fmtLocal = (v, c) => new Intl.NumberFormat(c.locale, { style: "currency", currency: c.cur, maximumFractionDigits: 0 }).format(v);
+  const usd0 = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  const shelf = rows.slice().sort((a, b) => a.index - b.index), pre = rows.slice().sort((a, b) => a.indexPre - b.indexPre);
+  const idxList = (id, list, key, lab) => rankList(id, list.map((r) => ({ name: r.name, v: r[key], show: `${r[key]}`, sub: `${r.items.length} cards compared · ${esc(r.taxNote)}${r.cc === "US" ? " · the baseline" : ""}` })), { ascLabel: "Cheapest country first", descLabel: "Most expensive first" });
+  const cheapest = shelf[0], dearest = shelf[shelf.length - 1];
+  const table = `<div class="table-wrap" tabindex="0" role="region" aria-label="Prices by country (scrolls sideways)"><table class="data country-table"><thead><tr><th>Card</th>${rows.map((r) => `<th>${esc(r.name)}</th>`).join("")}</tr></thead><tbody>${ids.map((id) => { const g = BY_ID[id];
+    const cells = rows.map((r) => r.items.find((x) => x.id === id) || null), vals = cells.filter(Boolean).map((x) => x.usd), lo = Math.min(...vals), hi = Math.max(...vals);
+    return `<tr><td><a class="model-link" href="${link(g)}">${esc(g.name)}</a></td>${cells.map((x, i) => x ? `<td class="num${x.usd === lo ? " lo" : x.usd === hi ? " hi" : ""}">${esc(usd0(x.usd))}<div class="sub">${esc(fmtLocal(x.v, rows[i]))}</div></td>` : `<td class="num dim">—</td>`).join("")}</tr>`; }).join("")}</tbody></table></div>`;
+  const srcs = rows.map((r) => `<li>${esc(r.name)}: <a href="${esc(r.src)}" target="_blank" rel="noopener">GPUPrix ${esc(r.name)}</a>${r.cc === "IN" ? ` (from the <a href="${dir(p + "price-drops/")}">India price tracker</a>)` : ""}</li>`).join("");
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "gpu-price-ranking/")}">Price rankings</a></nav>
+    <div class="page-head"><p class="eyebrow">Rankings</p><h1>Where are graphics cards cheapest? GPU prices by country</h1>
+      <p class="lead">The same five popular cards priced in ${rows.length} countries, converted to US dollars at official exchange rates. 100 means the same as the US; 120 means 20% more.</p>
+      <div class="meta"><span>Prices checked ${esc(fmtDate(C.checked))}</span><span>Exchange rates: ECB, ${esc(fmtDate(C.fx.date))}</span></div></div>
+    <div class="rank-facts">
+      <div class="vs-card"><span class="vs-budget">Cheapest country</span><b>${esc(cheapest.name)}</b><span class="vs-price">${cheapest.index}</span><span class="sub">${cheapest.index < 100 ? `${100 - cheapest.index}% below` : cheapest.index > 100 ? `${cheapest.index - 100}% above` : "Same as"} US prices</span></div>
+      <div class="vs-card"><span class="vs-budget">Most expensive country</span><b>${esc(dearest.name)}</b><span class="vs-price">${dearest.index}</span><span class="sub">${dearest.index - 100}% above US prices</span></div>
+      <div class="vs-card"><span class="vs-budget">India</span><b>${(() => { const r = rows.find((x) => x.cc === "IN"); return r ? `Rank ${shelf.indexOf(r) + 1} of ${rows.length}` : "—"; })()}</b><span class="vs-price">${(rows.find((x) => x.cc === "IN") || {}).index || "—"}</span><span class="sub">Price index, US = 100</span></div></div>
+    <section class="section rank-sec" id="shelf"><h2>Price you pay in the shop</h2><p class="sub">Shelf prices, as advertised. These include VAT or GST in Germany, the UK, Japan, Australia and India, but not sales tax in the US and Canada, which is added at checkout.</p>${idxList("r-shelf", shelf, "index")}</section>
+    <section class="section rank-sec" id="before-tax"><h2>Before tax</h2><p class="sub">The same prices with each country's standard VAT or GST removed (Germany 19%, UK 20%, Japan 10%, Australia 10%, India 18%), for a like-for-like comparison of what shops charge.</p>${idxList("r-pre", pre, "indexPre")}</section>
+    <section class="section" id="by-card"><h2>Every card in every country</h2><p class="sub">US dollars, with the local price underneath. Green is the cheapest country for that card, red the most expensive.</p>${table}${C.notes ? `<p class="sub">${Object.values(C.notes).map(esc).join(" ")}</p>` : ""}</section>
+    <div class="section finder-method"><h2>How this is worked out</h2><ul class="facts">
+      <li><b>Same tracker everywhere.</b> Each price is the lowest new-card listing in that country on GPUPrix on ${esc(fmtDate(C.checked))} (India: the monthly India tracker, same source). Cards out of stock at their lowest price are left out.</li>
+      <li><b>Official exchange rates.</b> Converted with the European Central Bank's euro reference rates for ${esc(fmtDate(C.fx.date))}. Your bank or card will charge a slightly different rate.</li>
+      <li><b>The index</b> averages each card's price as a share of its US price, over the cards available in that country.</li>
+      <li><b>Not included:</b> import duties for buying abroad, shipping, warranty differences (many makers only honour warranty in the country of purchase), and sales tax in the US and Canada.</li>
+      <li><b>Sources:</b></li></ul><ul class="plain">${srcs}<li>Exchange rates: <a href="${esc(D.SOURCES[C.fx.src].u)}" target="_blank" rel="noopener">European Central Bank</a></li></ul></div>
+    ${RANK_JS}`;
+  return layout({ title: `GPU prices by country: where graphics cards are cheapest (${fmtDate(C.checked)}) — GPU Atlas`, desc: `RTX 5060, 5070, 5070 Ti, 5080 and RX 9070 XT prices compared across ${rows.map((r) => r.name).join(", ")}, in US dollars at ECB exchange rates, with and without tax.`, canonical: `${SITE}/gpu-prices-by-country/`, depth, body, og: hasOg("gpu-prices-by-country") ? "gpu-prices-by-country" : null, active: "prices" });
+}
+function countryOgSvg() {
+  const X = countryData(); const list = X.rows.slice().sort((a, b) => a.index - b.index);
+  const max = Math.max(...list.map((r) => r.index));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f5f6f4"/><rect width="1200" height="12" fill="#0d6b7d"/>
+  <image x="80" y="50" width="272" height="50" href="${LOGO_URI}"/>
+  <text x="80" y="160" font-family="Inter" font-weight="700" font-size="50" fill="#1f1d1a">Where are GPUs cheapest?</text>
+  <text x="80" y="204" font-family="Inter" font-size="26" fill="#4a4740">Price index, US = 100 · same 5 cards · ${xml(fmtDate(X.C.checked))}</text>
+  ${list.map((r, i) => { const y = 240 + i * 50, w = Math.round((r.index / max) * 640); return `<text x="80" y="${y + 30}" font-family="Inter" font-weight="600" font-size="24" fill="#1f1d1a">${xml(r.name)}</text><rect x="330" y="${y + 10}" width="${w}" height="26" rx="4" fill="#0d6b7d"/><text x="${340 + w}" y="${y + 31}" font-family="Inter" font-weight="700" font-size="24" fill="#1f1d1a">${r.index}</text>`; }).join("")}
+  <text x="1120" y="600" text-anchor="end" font-family="Inter" font-weight="700" font-size="24" fill="#1f1d1a">gpuatlas.in</text>
+</svg>`;
+}
+function rankingOgSvg() {
+  const inCards = LIST.filter((g) => g.seg === "desktop" && inRow(g) && !inRow(g).oos).sort((a, b) => inRow(a).v - inRow(b).v);
+  const pick = [inCards[0], inCards[Math.floor(inCards.length / 2)], inCards[inCards.length - 1]].filter(Boolean);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f5f6f4"/><rect width="1200" height="12" fill="#0d6b7d"/>
+  <image x="80" y="60" width="326" height="60" href="${LOGO_URI}"/>
+  <text x="80" y="200" font-family="Inter" font-weight="700" font-size="58" fill="#1f1d1a">Every GPU, cheapest to</text>
+  <text x="80" y="270" font-family="Inter" font-weight="700" font-size="58" fill="#0d6b7d">most expensive</text>
+  ${pick.map((g, i) => `<rect x="${80 + i * 352}" y="320" width="328" height="170" rx="16" fill="#fff" stroke="#e3e5e1"/><text x="${104 + i * 352}" y="365" font-family="Inter" font-weight="600" font-size="22" fill="#6b6760">${["Cheapest", "Middle", "Most expensive"][i]} in India</text><text x="${104 + i * 352}" y="415" font-family="Inter" font-weight="700" font-size="30" fill="#1f1d1a">${xml(shortName(g.name))}</text><text x="${104 + i * 352}" y="465" font-family="Inter" font-weight="700" font-size="34" fill="#0d6b7d">${xml(inr(inRow(g).v))}</text>`).join("")}
+  <text x="80" y="570" font-family="Inter" font-size="24" fill="#6b6760">Gaming, AI value per GB, workstation, AI PCs, laptops, data center · gpuatlas.in</text>
+</svg>`;
 }
 
 // ---------- AI model checker: "Can my GPU run this model?" ----------
@@ -974,7 +1043,7 @@ function aiCheckerPage() {
     <div class="page-head"><p class="eyebrow">Local AI</p><h1>Can my GPU run this AI model?</h1>
       <p class="lead">Pick a model and your graphics card, laptop or Mac. You'll see how much memory the model needs, whether it fits, and the cheapest GPUs that can run it.</p></div>
     <form class="ai-form" id="aif" onsubmit="return false" autocomplete="off">
-      <label><span>Model</span><select id="aim">${AI_MODELS.map(([id, n, b]) => `<option value="${id}">${esc(n)} · ${b}B parameters</option>`).join("")}<option value="custom">Another model (enter size)</option></select></label>
+      <label><span>Model</span><select id="aim">${AI_MODELS.map(([id, n, b]) => `<option value="${id}"${id === "qwen3-14b" ? " selected" : ""}>${esc(n)} · ${b}B parameters</option>`).join("")}<option value="custom">Another model (enter size)</option></select></label>
       <label id="aicw" hidden><span>Parameters (billions)</span><input id="aic" type="number" min="0.5" step="0.1" inputmode="decimal" value="7"></label>
       <label><span>Quality</span><select id="aiq">${AI_Q.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
       <label><span>Context length</span><select id="aix">${AI_CTX.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
@@ -982,7 +1051,7 @@ function aiCheckerPage() {
     </form>
     <div class="ai-result" id="air" aria-live="polite"></div>
     <div class="section"><h2>Memory needed for popular models</h2><p class="sub">Model weights plus about 20% for the context cache and runtime, for chats up to about 8,000 tokens. Longer contexts need more.</p>
-      <div class="table-wrap"><table class="data"><thead><tr><th>Model</th><th>Parameters</th><th>4-bit</th><th>8-bit</th><th>16-bit</th></tr></thead><tbody>${table}</tbody></table></div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Model</th><th>Parameters</th><th>4-bit</th><th>8-bit</th><th>16-bit</th></tr></thead><tbody>${table}</tbody></table></div></div>
     <div class="section finder-method"><h2>How the estimate works</h2><ul class="facts">
       <li><b>Memory ≈ parameters × bytes per parameter, plus overhead.</b> 4-bit formats use about 0.56 bytes per parameter, 8-bit about 1.06 and 16-bit 2, plus about 20% for the context cache and the runtime. Long contexts add more.</li>
       <li><b>Mixture-of-experts models</b> (marked MoE) only use some parameters per token, but all of them must fit in memory to run at full speed.</li>
@@ -1088,6 +1157,8 @@ function renderPngs() {
   let n = 0;
   for (const g of LIST) { fs.writeFileSync(path.join(OUT, "og", `${g.id}.png`), render(ogSvg(g))); n++; }
   fs.writeFileSync(path.join(OUT, "og", "ai-checker.png"), render(aiOgSvg())); n++;
+  if (IN_NOW) { fs.writeFileSync(path.join(OUT, "og", "gpu-price-ranking.png"), render(rankingOgSvg())); n++; }
+  if (D.COUNTRY_PRICES) { fs.writeFileSync(path.join(OUT, "og", "gpu-prices-by-country.png"), render(countryOgSvg())); n++; }
   if (IN_NOW) {
     fs.writeFileSync(path.join(OUT, "og", "best-gpu-india.png"), render(bestOgSvg()));
     fs.mkdirSync(path.join(OUT, "best-gpu-india"), { recursive: true });
@@ -1215,7 +1286,7 @@ GUIDES.push({
     const tier = (gb, label, why) => { const c = LIST.filter((g) => g.status === "current" && g.seg === "desktop" && memNum(g) === gb && g.msrp).sort((a, b) => a.msrp - b.msrp);
       return `<tr><td><b>${gb} GB</b></td><td style="white-space:normal">${label}</td><td style="white-space:normal" class="sub">${why}</td><td style="white-space:normal">${c.slice(0, 4).map((g) => `<a href="../../gpu/${g.id}/${SUF}">${esc(shortName(g.name))}</a>`).join(", ") || "—"}</td></tr>`; };
     return `<p class="lead">Graphics memory (VRAM) holds textures, the frame being drawn and, for AI, the model itself. Running out causes stutter in games and stops AI models from loading at all, so it is the first spec to check.</p>
-      <div class="section"><h2>Quick answer</h2><div class="table-wrap"><table class="data"><thead><tr><th>Memory</th><th>Good for</th><th>Why</th><th>Current cards</th></tr></thead><tbody>
+      <div class="section"><h2>Quick answer</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Memory</th><th>Good for</th><th>Why</th><th>Current cards</th></tr></thead><tbody>
       ${tier(8, "1080p gaming at medium to high settings; esports", "Several 2025–26 games exceed 8 GB at high settings, causing stutter or blurry textures.")}
       ${tier(12, "1080p maxed out and 1440p gaming; photo and 1080p video editing", "Comfortable headroom at 1440p today; ray tracing and frame generation add to memory use.")}
       ${tier(16, "1440p with ray tracing, 4K gaming, 4K video editing, small AI models", "The safe choice for a card you want to keep for several years.")}
@@ -1236,9 +1307,9 @@ GUIDES.push({
     const fit = LLM_SIZES.slice(0, 6).map(([b, l]) => { const need = llmGB(b, 0.56); const c = vramCards(need);
       return `<tr><td><b>${l}</b> at 4-bit</td><td class="num">~${need} GB</td><td style="white-space:normal">${c.map((g) => `<a href="../../gpu/${g.id}/${SUF}">${esc(shortName(g.name))}</a> <span class="sub">${memNum(g)} GB</span>`).join(", ") || "Multiple GPUs or a server"}</td></tr>`; }).join("");
     return `<p class="lead">A language model has to fit in memory to run at full speed. The rule of thumb: <b>memory ≈ parameters × bytes per parameter, plus about 20%</b> for the context cache and runtime. Longer contexts need more.</p>
-      <div class="section"><h2>Estimated memory by model size</h2><div class="table-wrap"><table class="data"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
+      <div class="section"><h2>Estimated memory by model size</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
       <p class="sub" style="margin-top:8px">Estimates: 4-bit uses about 0.56 bytes per parameter (typical Q4 formats), 8-bit about 1.06, 16-bit 2. Mixture-of-experts models must still fit all their parameters in memory, even though only some are active per token.</p></div>
-      <div class="section"><h2>Current GPUs and Macs that fit</h2><div class="table-wrap"><table class="data"><thead><tr><th>Model</th><th>Needs</th><th>Smallest current options</th></tr></thead><tbody>${fit}</tbody></table></div>
+      <div class="section"><h2>Current GPUs and Macs that fit</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Model</th><th>Needs</th><th>Smallest current options</th></tr></thead><tbody>${fit}</tbody></table></div>
       <p class="sub" style="margin-top:8px">Apple Macs share one pool of unified memory between CPU and GPU, so a large share of it is available to models; leave room for the system. Memory bandwidth decides how fast text is generated: compare it on each spec sheet.</p></div>
       <div class="section"><p>Want a shortlist for your budget? Choose "Local AI" in the <a href="../../gpu-finder/${SUF}">GPU finder</a>.</p></div>`;
   }
@@ -1302,6 +1373,7 @@ write("gpu-finder/index.html", finderPage());
 write("laptop-gpus/index.html", laptopPage());
 write("ai-checker/index.html", aiCheckerPage());
 if (IN_NOW) write("gpu-price-ranking/index.html", rankingPage());
+if (D.COUNTRY_PRICES) write("gpu-prices-by-country/index.html", countryPage());
 if (IN_NOW) { write("best-gpu-india/index.html", bestIndiaPage()); write("price-drops/index.html", priceDropsPage()); write("price-drops/feed.xml", priceFeed()); }
 write("architectures/index.html", archIndex());
 for (const a of ARCH_LIST) write(`architectures/${a.slug}/index.html`, archPage(a));
@@ -1323,6 +1395,7 @@ const urls = [
   { loc: `${SITE}/laptop-gpus/`, lastmod: BUILD_DATE, pr: "0.9" },
   { loc: `${SITE}/ai-checker/`, lastmod: BUILD_DATE, pr: "0.9" },
   { loc: `${SITE}/gpu-price-ranking/`, lastmod: BUILD_DATE, pr: "0.9" },
+  ...(D.COUNTRY_PRICES ? [{ loc: `${SITE}/gpu-prices-by-country/`, lastmod: D.COUNTRY_PRICES.checked, pr: "0.8" }] : []),
   ...(IN_NOW ? [{ loc: BEST_URL, lastmod: IN_NOW.checked, pr: "0.9" }, { loc: DROPS_URL, lastmod: IN_NOW.checked, pr: "0.8" }] : []),
   { loc: `${SITE}/compare/`, lastmod: BUILD_DATE, pr: "0.7" },
   ...VS.map((v) => ({ loc: `${SITE}/compare/${v.slug}/`, lastmod: BUILD_DATE, pr: "0.7" })),

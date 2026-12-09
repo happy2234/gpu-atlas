@@ -101,7 +101,7 @@
     app.innerHTML = `
       <div class="home-hero">
         <h1>Buy the right GPU at the real price</h1>
-        <p class="lead">Specs from official sources for ${LIST.length} graphics cards, laptop GPUs and AI chips, street prices in India checked every month, and tools that pick one for your budget.</p>
+        <p class="lead">Specs for ${LIST.length} graphics cards, laptop GPUs and AI chips with a source for every number, street prices in India checked every month, and tools that pick one for your budget.</p>
         <div class="tasks">
           <a class="task" href="${SUF_DIR("gpu-finder/")}"><b>Buy a graphics card</b><span>Tell us what you play and what you can spend. Get a shortlist with reasons.</span></a>
           <a class="task" href="${SUF_DIR("laptop-gpus/")}"><b>Buy a gaming laptop</b><span>Laptop GPUs side by side, with power limits and where to find them.</span></a>
@@ -125,7 +125,7 @@
         <span class="spacer"></span>
         <span class="result-count" id="count"></span>
       </div>
-      <div class="table-wrap"><table class="data" id="tbl"></table></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data" id="tbl"></table></div>
       <p class="sub" style="margin-top:12px">Launch prices are the official prices NVIDIA, AMD or Intel published (Apple does not sell its GPUs separately, so Apple chips have none) for the selected country (change it at the top of the page). A dash means no official price was published there, and the price filter only includes products with a price for that country. Each spec sheet also shows a dated street-price snapshot where one is available. Retail prices rose sharply through 2026 because of the memory shortage. AI TOPS are vendor figures and are not comparable across brands or generations.</p>
     `;
 
@@ -300,7 +300,7 @@
           body += `<tr><th>${esc(l)}</th>${vals.map((v) => `<td class="${v == null ? "" : cls(fmtField(k, v))} ${best != null && v === best ? "best" : ""}">${v == null ? '<span class="dim">—</span>' : esc(fmtField(k, v))}</td>`).join("")}</tr>`;
         });
       });
-      table = `<div class="table-wrap"><table class="cmp">${head}<tbody>${body}</tbody></table></div><p class="sub" style="margin-top:10px">Highlighted values are the highest in each row. Core counts and AI TOPS are only directly comparable within the same brand and architecture: NVIDIA CUDA cores, AMD stream processors and Intel shader ALUs are not equivalent.</p>`;
+      table = `<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="cmp">${head}<tbody>${body}</tbody></table></div><p class="sub" style="margin-top:10px">Highlighted values are the highest in each row. Core counts and AI TOPS are only directly comparable within the same brand and architecture: NVIDIA CUDA cores, AMD stream processors and Intel shader ALUs are not equivalent.</p>`;
     }
 
     app.innerHTML = `
@@ -322,7 +322,7 @@
     setTitle("Architectures"); setNav("architectures");
     app.innerHTML = `
       <div class="page-head"><p class="eyebrow">Background</p><h1>Architectures</h1><p class="lead">NVIDIA names each generation after a scientist and uses one family for gaming, workstation and data-center products. AMD splits its designs: RDNA for graphics and CDNA for data-center compute. Intel's Arc cards use its Xe architectures.</p></div>
-      <div class="table-wrap"><table class="data cols-table"><thead><tr><th>Architecture</th><th>Brand</th><th>Year</th><th>Process</th><th>Named after</th><th>Key changes</th><th>Products</th><th class="n">In database</th></tr></thead>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data cols-table"><thead><tr><th>Architecture</th><th>Brand</th><th>Year</th><th>Process</th><th>Named after</th><th>Key changes</th><th>Products</th><th class="n">In database</th></tr></thead>
       <tbody>${D.ARCHS.slice().sort((x, y) => parseInt(y.year) - parseInt(x.year)).map((a) => {
         const n = LIST.filter((g) => g.arch === a.name || (a.name === "Blackwell" && g.arch === "Grace Blackwell") || (a.name === "Blackwell" && g.arch === "Blackwell Ultra")).length;
         return `<tr style="cursor:default"><td><b>${esc(a.name)}</b></td><td><span class="brand-tag ${a.brand.toLowerCase()}">${esc(a.brand)}</span></td><td class="mono">${esc(a.year)}</td><td>${esc(a.process)}</td><td>${esc(a.namesake)}</td><td style="white-space:normal;min-width:260px">${esc(a.key)}</td><td style="white-space:normal;min-width:220px" class="dim">${esc(a.products)}</td><td class="n">${n}</td></tr>`;

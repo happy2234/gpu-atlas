@@ -28,6 +28,8 @@
     "p-9060xt-uk": { t: "OC3D — RX 9060 XT UK MSRPs", u: "https://overclock3d.net/news/gpu-displays/is-amds-msrp-real-amd-rx-9060-xt-pricing-rundown/" },
     "s-pcg": { t: "PC Gamer — Graphics card price watch (retrieved 21 Nov 2026)", u: "https://www.pcgamer.com/cheap-graphics-card-deals-today-uk" },
     "s-pcg-bf": { t: "PC Gamer — Black Friday graphics card deals, best GPU prices in the US and UK (retrieved 27 Nov 2026)", u: "https://www.pcgamer.com/black-friday-graphics-card-deals/" },
+    "s-pcg-uk": { t: "PC Gamer — Graphics card price watch, best GPU prices in the UK (updated 1 Dec 2026, retrieved 9 Dec 2026)", u: "https://pcgamer.com/uk/best-graphics-card-deals-today" },
+    "s-pcg-us": { t: "PC Gamer — Graphics card price watch, best GPU prices in the US (updated 1 Dec 2026, retrieved 9 Dec 2026)", u: "https://www.pcgamer.com/best-graphics-card-deals-today" },
     "s-pcg-cm": { t: "PC Gamer — Most popular Cyber Monday PC gaming deals, cheapest GPUs (retrieved 1 Dec 2026)", u: "https://www.pcgamer.com/hardware/live/news/most-popular-cyber-monday-deals-2026-live/" },
     "s-th": { t: "Tech Insider — Tom's Hardware GPU price tracker snapshot (3 Nov 2026)", u: "https://tech-insider.org/?p=52610" },
     "s-au": { t: "Glukhov — RTX 5090 and 5080 prices in Australia (29 Oct 2026)", u: "https://www.glukhov.org/ko/hardware/gpu/rtx-5090-price-australia/" },
@@ -143,19 +145,19 @@
   // Lowest new-card price reported by the named source on the given date. Not live.
   const S = {
     "rtx-5090": [["US", 6500, "2026-12-01", "s-pcg-cm"], ["AU", 12249, "2026-10-29", "s-au", "Average of cheapest in-stock listings"], ["CA", 10101, "2026-10-22", "s-ca", "Lowest tracked listing"], ["JP", 999800, "2026-11-15", "s-jp", "Akihabara listing, mid-November"]],
-    "rtx-5080": [["US", 2120, "2026-12-01", "s-pcg-cm"], ["GB", 1515, "2026-11-26", "s-pcg-bf"], ["AU", 2832, "2026-10-29", "s-au", "Average of cheapest in-stock listings"]],
-    "rtx-5070-ti": [["US", 1413, "2026-12-01", "s-pcg-cm"], ["GB", 1250, "2026-11-26", "s-pcg-bf"]],
-    "rtx-5070": [["US", 900, "2026-12-01", "s-pcg-cm"], ["GB", 750, "2026-11-26", "s-pcg-bf"]],
-    "rtx-5060-ti": [["US", 780, "2026-12-01", "s-pcg-cm", "16 GB"], ["GB", 660, "2026-11-26", "s-pcg-bf", "16 GB"]],
-    "rtx-5060": [["US", 440, "2026-12-01", "s-pcg-cm"], ["GB", 425, "2026-11-26", "s-pcg-bf"]],
-    "rtx-5050": [["US", 399, "2026-12-01", "s-pcg-cm"], ["GB", 370, "2026-11-26", "s-pcg-bf"]],
-    "rx-9070-xt": [["US", 980, "2026-12-01", "s-pcg-cm"], ["GB", 860, "2026-11-26", "s-pcg-bf"]],
-    "rx-9070": [["US", 900, "2026-12-01", "s-pcg-cm"], ["GB", 750, "2026-11-26", "s-pcg-bf"]],
-    "rx-9070-gre": [["US", 700, "2026-12-01", "s-pcg-cm"], ["GB", 620, "2026-11-26", "s-pcg-bf"]],
-    "rx-9060-xt": [["US", 480, "2026-12-01", "s-pcg-cm", "16 GB"], ["GB", 600, "2026-11-26", "s-pcg-bf", "16 GB"]],
+    "rtx-5080": [["US", 2120, "2026-12-01", "s-pcg-cm"], ["GB", 1640, "2026-12-01", "s-pcg-uk"], ["AU", 2832, "2026-10-29", "s-au", "Average of cheapest in-stock listings"]],
+    "rtx-5070-ti": [["US", 1413, "2026-12-01", "s-pcg-cm"], ["GB", 1318, "2026-12-01", "s-pcg-uk"]],
+    "rtx-5070": [["US", 950, "2026-12-01", "s-pcg-us"], ["GB", 770, "2026-12-01", "s-pcg-uk"]],
+    "rtx-5060-ti": [["US", 780, "2026-12-01", "s-pcg-cm", "16 GB"], ["GB", 729, "2026-12-01", "s-pcg-uk", "16 GB"]],
+    "rtx-5060": [["US", 440, "2026-12-01", "s-pcg-cm"], ["GB", 425, "2026-12-01", "s-pcg-uk"]],
+    "rtx-5050": [["US", 399, "2026-12-01", "s-pcg-cm"], ["GB", 380, "2026-12-01", "s-pcg-uk"]],
+    "rx-9070-xt": [["US", 980, "2026-12-01", "s-pcg-cm"], ["GB", 890, "2026-12-01", "s-pcg-uk"]],
+    "rx-9070": [["US", 900, "2026-12-01", "s-pcg-cm"], ["GB", 876, "2026-12-01", "s-pcg-uk"]],
+    "rx-9070-gre": [["US", 700, "2026-12-01", "s-pcg-cm"], ["GB", 695, "2026-12-01", "s-pcg-uk"]],
+    "rx-9060-xt": [["US", 710, "2026-12-01", "s-pcg-us", "16 GB"], ["GB", 650, "2026-12-01", "s-pcg-uk", "16 GB"]],
     "rx-7600": [["US", 389, "2026-11-03", "s-th"]],
-    "arc-b580": [["US", 310, "2026-11-21", "s-pcg"], ["GB", 500, "2026-11-26", "s-pcg-bf"]],
-    "arc-b570": [["US", 280, "2026-11-26", "s-pcg-bf"], ["GB", 300, "2026-11-26", "s-pcg-bf"]]
+    "arc-b580": [["GB", 500, "2026-12-01", "s-pcg-uk"]],
+    "arc-b570": [["GB", 350, "2026-12-01", "s-pcg-uk"]]
   };
   Object.entries(S).forEach(([id, rows]) => {
     const g = byId(id); if (!g) return;
@@ -183,12 +185,12 @@
       "arc-b570": { v: 39990, d: "2026-11-23", s: "arc-b570" }
     } },
     { month: "2026-12", checked: "2026-12-01", prices: {
-      "rtx-5090": { v: 845000, d: "2026-11-30", s: "geforce-rtx-5090", note: "Listings vary widely; check the retailer" },
+      "rtx-5090": { v: 845000, d: "2026-12-08", s: "geforce-rtx-5090", note: "Listings vary widely; check the retailer" },
       "rtx-5080": { v: 233809, d: "2026-11-30", s: "geforce-rtx-5080" },
       "rtx-5070-ti": { v: 169500, d: "2026-11-30", s: "geforce-rtx-5070-ti" },
       "rtx-5070": { v: 108000, d: "2026-11-30", s: "geforce-rtx-5070" },
       "rtx-5060-ti": { v: 99600, d: "2026-12-01", s: "geforce-rtx-5060-ti-16gb", note: "16 GB. The 8 GB version was ₹61,900." },
-      "rtx-5060": { v: 55900, d: "2026-11-30", s: "geforce-rtx-5060" },
+      "rtx-5060": { v: 55900, d: "2026-12-08", s: "geforce-rtx-5060" },
       "rtx-5050": { v: 49000, d: "2026-11-29", s: "geforce-rtx-5050" },
       "rx-9070-xt": { v: 107500, d: "2026-11-30", s: "radeon-rx-9070-xt" },
       "rx-9070": { v: 89900, d: "2026-11-29", s: "radeon-rx-9070" },
@@ -238,6 +240,36 @@
     { id: "apple-m5-pro", name: "MacBook Pro 14-inch with M5 Pro (24 GB, March 2026 model)", mem: 24, IN: 249900, src: "fa-mbp", kind: "Apple India price" },
     { id: "apple-m5-max", name: "MacBook Pro 16-inch with M5 Max (36 GB, March 2026 model)", mem: 36, IN: 429900, src: "fa-mbp", kind: "Apple India price" }
   ];
+
+  // ---------- Prices by country (for the country ranking) ----------
+  // Lowest new-card price per country from GPUPrix's per-country lists, checked on `checked`.
+  // India comes from D.IN_HISTORY (same tracker). Exchange rates: ECB euro reference rates.
+  Object.assign(D.SOURCES, {
+    "ecb-fx": { t: "European Central Bank — euro foreign exchange reference rates, 1 December 2026", u: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" }
+  });
+  D.COUNTRY_PRICES = {
+    checked: "2026-12-03",
+    fx: { date: "2026-12-01", src: "ecb-fx", perEUR: { USD: 1.0907, EUR: 1, GBP: 0.83543, JPY: 174.37, AUD: 1.6403, CAD: 1.5550, INR: 100.8933 } },
+    // Standard sales tax already included in shelf prices (US and Canadian prices exclude sales tax; it's added at checkout).
+    vat: { US: 0, CA: 0, DE: 0.19, GB: 0.20, JP: 0.10, AU: 0.10, IN: 0.18 },
+    countries: [
+      { cc: "US", name: "United States", cur: "USD", locale: "en-US", src: "https://gpuprix.com/us/best-gpu-by-vram", taxNote: "Before sales tax (0–10% by state)" },
+      { cc: "DE", name: "Germany", cur: "EUR", locale: "de-DE", src: "https://gpuprix.com/germany/best-gpu-by-vram", taxNote: "Includes 19% VAT" },
+      { cc: "GB", name: "United Kingdom", cur: "GBP", locale: "en-GB", src: "https://gpuprix.com/uk/best-gpu-by-vram", taxNote: "Includes 20% VAT" },
+      { cc: "JP", name: "Japan", cur: "JPY", locale: "ja-JP", src: "https://gpuprix.com/japan/best-gpu-by-vram", taxNote: "Includes 10% consumption tax" },
+      { cc: "AU", name: "Australia", cur: "AUD", locale: "en-AU", src: "https://gpuprix.com/australia/best-gpu-by-vram", taxNote: "Includes 10% GST" },
+      { cc: "CA", name: "Canada", cur: "CAD", locale: "en-CA", src: "https://gpuprix.com/best-gpu-by-vram", taxNote: "Before GST/HST (5–15% by province)" },
+      { cc: "IN", name: "India", cur: "INR", locale: "en-IN", src: "https://gpuprix.com/india/gpus", taxNote: "Includes 18% GST" }
+    ],
+    prices: {
+      "rtx-5060":    { US: 450,  DE: 419,  GB: 375,  AU: 652,  CA: 640 },
+      "rtx-5070":    { US: 800,  DE: 764,  GB: 795,  JP: 150485, AU: 1349, CA: 1206 },
+      "rtx-5070-ti": { US: 1400, DE: 1167, GB: 1280, JP: 237402, AU: 1899, CA: 1980 },
+      "rtx-5080":    { US: 2332, DE: 1513, GB: 1590, JP: 339801, AU: 2999, CA: 2200 },
+      "rx-9070-xt":  { US: 960,  DE: 772,  GB: 862,  JP: 162800, AU: 1299, CA: 1300 }
+    },
+    notes: { JP: "No reliable RTX 5060 listing in Japan this month (the cheapest match was an accessory), so Japan is compared on four cards." }
+  };
 
   // Email alerts: set to the Buttondown username once the newsletter exists (empty = hide the signup form).
   D.NEWSLETTER = "";
@@ -366,7 +398,7 @@
   };
   Object.entries(REVIEWS).forEach(([id, list]) => edit(id, (g) => { g.reviews = list; }));
 
-  D.updated = "1 December 2026";
+  D.updated = "9 December 2026";
   D.REPO = "https://github.com/happy2234/gpu-atlas";
   D.CONTACT = "gaurav@gpuatlas.in";
 })();
