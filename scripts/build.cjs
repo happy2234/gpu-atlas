@@ -58,10 +58,10 @@ function footerHtml(p, app = false) {
     <div class="container footer-grid">
       <div class="f-brand"><img class="brand-logo on-light" src="${p}assets/brand/logo-light.png" alt="GPU Atlas" width="152" height="28"><img class="brand-logo on-dark" src="${p}assets/brand/logo-dark.png" loading="lazy" alt="" aria-hidden="true" width="151" height="28">
         <p>Independent GPU reference: specifications with a source for every number, prices by country, and tools that help you choose.</p></div>
-      <div class="f-col"><h4>Explore</h4>${L(app ? "#database" : dir(p) || "./", "GPU database")}${L(dir(`${p}gpu-finder/`), "GPU finder")}${L(app ? "#compare" : `${dir(p)}#compare`, "Compare tool")}${L(dir(`${p}compare/`), "Head-to-heads")}${L(dir(`${p}ai-checker/`), "AI model checker")}${L(dir(`${p}architectures/`), "Architectures")}${L(dir(`${p}glossary/`), "Glossary")}</div>
-      <div class="f-col"><h4>Brands</h4>${BRANDS.map((b) => L(dir(`${p}brands/${brandSlug(b)}/`), b)).join("")}</div>
-      <div class="f-col"><h4>Guides</h4>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(dir(`${p}gpu-price-ranking/`), "GPU price rankings")}${L(dir(`${p}gpu-prices-by-country/`), "GPU prices by country")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
-      <div class="f-col"><h4>GPU Atlas</h4>${L(dir(`${p}about/`), "About")}${L(`mailto:${D.CONTACT}`, "Contact")}${L(dir(`${p}privacy/`), "Privacy")}${L(dir(`${p}terms/`), "Terms")}</div>
+      <div class="f-col"><h2>Explore</h2>${L(app ? "#database" : dir(p) || "./", "GPU database")}${L(dir(`${p}gpu-finder/`), "GPU finder")}${L(app ? "#compare" : `${dir(p)}#compare`, "Compare tool")}${L(dir(`${p}compare/`), "Head-to-heads")}${L(dir(`${p}ai-checker/`), "AI model checker")}${L(dir(`${p}architectures/`), "Architectures")}${L(dir(`${p}glossary/`), "Glossary")}</div>
+      <div class="f-col"><h2>Brands</h2>${BRANDS.map((b) => L(dir(`${p}brands/${brandSlug(b)}/`), b)).join("")}</div>
+      <div class="f-col"><h2>Guides</h2>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}best-gpu-under/`), "Quick answers: budget & AI")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(dir(`${p}gpu-price-ranking/`), "GPU price rankings")}${L(dir(`${p}gpu-prices-by-country/`), "GPU prices by country")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
+      <div class="f-col"><h2>GPU Atlas</h2>${L(dir(`${p}about/`), "About")}${L(`mailto:${D.CONTACT}`, "Contact")}${L(dir(`${p}privacy/`), "Privacy")}${L(dir(`${p}terms/`), "Terms")}</div>
     </div>
     <div class="container footer-base"><span>© ${BUILD_DATE.slice(0, 4)} GPU Atlas · Data updated ${esc(D.updated)}</span><span id="gcViews" class="gc-views" hidden></span><span>Not affiliated with NVIDIA, AMD, Intel or Apple. Product names are trademarks of their owners.</span></div>${D.GOATCOUNTER ? `
   <script data-goatcounter="https://${D.GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -1090,6 +1090,72 @@ function aiCheckerPage() {
   return layout({ title: "Can my GPU run this AI model? Local LLM memory checker — GPU Atlas", desc: "Check whether Llama, Qwen, Gemma, DeepSeek or gpt-oss fit in your GPU, laptop or Mac at 4-bit, 8-bit or 16-bit, and find the cheapest GPUs that can run them.", canonical: `${SITE}/ai-checker/`, depth, body, og: hasOg("ai-checker") ? "ai-checker" : null, active: "ai",
     jsonld: { "@context": "https://schema.org", "@type": "WebApplication", name: "Can my GPU run this AI model?", url: `${SITE}/ai-checker/`, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "INR" } } });
 }
+// ---------- Search landing pages: "best GPU under ₹X in India" and "GPU to run <model>" ----------
+// Each page answers one question people type into search, from the same dated, sourced India prices.
+const BUDGET_PAGES = [[40000, "40000", "₹40,000"], [50000, "50000", "₹50,000"], [60000, "60000", "₹60,000"], [75000, "75000", "₹75,000"], [100000, "1-lakh", "₹1 lakh"], [125000, "125000", "₹1.25 lakh"], [150000, "150000", "₹1.5 lakh"], [200000, "2-lakh", "₹2 lakh"]]
+  .map(([max, slug, label]) => ({ max, slug, label, cards: inPool.filter((g) => inRow(g).v <= max).sort(inRank) })).filter((b) => b.cards.length);
+const AI_POOL = LIST.filter((g) => g.seg === "desktop" && typeof g.specs.mem === "number" && inRow(g) && !inRow(g).oos);
+const bigModel = (mem) => { const fit = AI_MODELS.filter(([, , b]) => mem - aiNeed(b, AI_Q[0][2], 0) >= 0.5); return fit.length ? fit[fit.length - 1][1] : null; };
+const AI_NOTE = "Most AI apps are built for NVIDIA's CUDA first. AMD and Intel cards run models in llama.cpp, Ollama and LM Studio, but fewer other tools support them.";
+const srcLink = (r) => { const s = D.SOURCES[r.src]; return s ? `<a href="${esc(s.u)}" rel="noopener" target="_blank">source</a>` : ""; };
+const BUDGET_URL = (b) => `${SITE}/best-gpu-under/${b.slug}/`, AI_URL = (id) => `${SITE}/ai/${id}/`;
+
+function budgetPage(b) {
+  const depth = 2, p = up(depth), link = (g) => `${p}gpu/${g.id}/${SUF}`;
+  const top = b.cards[0], alt = b.cards.find((x) => x.brand !== top.brand) || b.cards[1], tr = inRow(top);
+  const ai = (g) => { const m = bigModel(memNum(g) || 0); return m ? `Runs AI models up to ${m} at 4-bit` : "Too little memory for most AI models"; };
+  const rows = b.cards.map((g) => { const r = inRow(g); return `<tr><td><a class="model-link" href="${link(g)}">${esc(g.name)}</a><div class="sub">${esc(memText(g) || "")} · ${esc(useFor(g))}</div><div class="sub">${esc(ai(g))}</div></td><td class="num">${esc(inr(r.v))}</td><td><span class="sub">${esc(fmtDate(r.date))} · ${srcLink(r)}</span></td></tr>`; }).join("");
+  const others = BUDGET_PAGES.filter((x) => x !== b).map((x) => `<a href="${dir(`${p}best-gpu-under/${x.slug}/`)}">Under ${esc(x.label)}</a>`).join(" · ");
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "best-gpu-india/")}">Best GPU in India</a></nav>
+    <div class="page-head"><h1>Best graphics card under ${esc(b.label)} in India</h1>
+      <p class="lead">At today's shop prices the best card under ${esc(b.label)} is the <a href="${link(top)}">${esc(top.name)}</a> at ${esc(inr(tr.v))}. Good for ${esc(useFor(top))}. ${esc(ai(top))}.</p>
+      <div class="meta"><span>Prices checked ${esc(fmtDate(IN_NOW.checked))}</span><span>${b.cards.length} cards in stock under ${esc(b.label)}</span><a href="${dir(p + "gpu-finder/")}">GPU finder</a></div></div>
+    ${alt ? `<p>Prefer ${esc(alt.brand)}? The <a href="${link(alt)}">${esc(alt.name)}</a> costs ${esc(inr(inRow(alt).v))}.</p>` : ""}
+    <div class="section"><h2>Every card under ${esc(b.label)}, best first</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Card</th><th>Lowest price</th><th>Checked</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="sub">Lowest new-card listing tracked by GPUPrix India, including GST. Cards out of stock at their lowest price are left out. Cards are ordered by tier (their US launch price), then memory.</p></div>
+    <div class="section"><h2>Gaming or AI?</h2><ul class="facts">
+      <li><b>For games</b>, the tier matters most: a higher tier is faster within its generation. Check the reviews linked on each card's page before you buy.</li>
+      <li><b>For AI</b>, memory matters most: it decides which models fit. Use the <a href="${dir(p + "ai-checker/")}">AI model checker</a> to test a specific model. ${esc(AI_NOTE)}</li></ul></div>
+    <div class="section"><h2>Other budgets</h2><p>${others}</p></div>`;
+  return layout({ title: `Best GPU under ${b.label} in India (${IN_ED.label}) — GPU Atlas`, desc: `Best graphics card under ${b.label} in India: ${top.name} at ${inr(tr.v)}. All ${b.cards.length} in-stock cards under ${b.label} at real shop prices, checked ${fmtDate(IN_NOW.checked)}.`, canonical: BUDGET_URL(b), depth, body, active: "guides",
+    jsonld: [{ "@context": "https://schema.org", "@type": "Article", headline: `Best graphics card under ${b.label} in India`, dateModified: IN_NOW.checked, publisher: { "@type": "Organization", name: "GPU Atlas" }, mainEntityOfPage: BUDGET_URL(b) },
+      { "@context": "https://schema.org", "@type": "ItemList", itemListElement: b.cards.map((g, i) => ({ "@type": "ListItem", position: i + 1, name: g.name, url: gpuUrl(g.id) })) }] });
+}
+
+function aiModelPage([id, name, b]) {
+  const depth = 2, p = up(depth), link = (g) => `${p}gpu/${g.id}/${SUF}`;
+  const need = AI_Q.map(([, ql, bpp]) => [ql, aiNeed(b, bpp, 0), aiNeed(b, bpp, AI_CTX[1][2])]);
+  const q4 = need[0][1];
+  const fits = AI_POOL.filter((g) => g.specs.mem - q4 >= 0.5).sort((x, y) => inRow(x).v - inRow(y).v);
+  const nv = fits.find((g) => g.brand === "NVIDIA");
+  const lead = fits.length ? `${esc(name)} needs about ${q4} GB of graphics memory at 4-bit. The cheapest card in India that fits it is the <a href="${link(fits[0])}">${esc(fits[0].name)}</a> (${esc(memText(fits[0]))}) at ${esc(inr(inRow(fits[0]).v))}${nv && nv !== fits[0] ? `. The cheapest NVIDIA card is the <a href="${link(nv)}">${esc(nv.name)}</a> at ${esc(inr(inRow(nv).v))}` : ""}.`
+    : `${esc(name)} needs about ${q4} GB of memory even at 4-bit, more than any single graphics card sold in Indian shops. You need several GPUs, a workstation card, or a computer with a lot of shared memory, like a Mac Studio or an AMD Ryzen AI Max machine.`;
+  const rows = fits.slice(0, 8).map((g) => { const r = inRow(g); return `<tr><td><a class="model-link" href="${link(g)}">${esc(g.name)}</a><div class="sub">${esc(memText(g))}, ${g.specs.mem - q4 >= 2 ? "room for longer chats" : "fits, short chats"}</div></td><td class="num">${esc(inr(r.v))}</td><td><span class="sub">${esc(fmtDate(r.date))} · ${srcLink(r)}</span></td></tr>`; }).join("");
+  const others = AI_MODELS.filter((m) => m[0] !== id).map((m) => `<a href="${dir(`${p}ai/${m[0]}/`)}">${esc(m[1])}</a>`).join(" · ");
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "ai-checker/")}">AI model checker</a></nav>
+    <div class="page-head"><h1>Which GPU can run ${esc(name)}?</h1><p class="lead">${lead}</p>
+      <div class="meta"><span>${b} billion parameters</span><span>Prices checked ${esc(fmtDate(IN_NOW.checked))}</span><a href="${dir(p + "ai-checker/")}">Check your own GPU</a></div></div>
+    <div class="section"><h2>Memory needed</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Memory needed (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Precision</th><th>Short chats</th><th>Long documents (32K)</th></tr></thead><tbody>${need.map(([ql, s, l]) => `<tr><td>${esc(ql)}</td><td class="num">~${s} GB</td><td class="num">~${l} GB</td></tr>`).join("")}</tbody></table></div>
+      <p class="sub">Model weights plus about 20% for the chat cache and runtime. Real use varies with the app and settings. Parameter count from the official model card.</p></div>
+    ${fits.length ? `<div class="section"><h2>Cheapest cards in India that run it at 4-bit</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Cheapest cards (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Card</th><th>Lowest price</th><th>Checked</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="sub">${esc(AI_NOTE)}</p></div>` : ""}
+    <div class="section"><h2>Other models</h2><p>${others}</p></div>`;
+  return layout({ title: `GPU to run ${name}: memory needed and cheapest cards in India — GPU Atlas`, desc: `${name} needs about ${q4} GB of VRAM at 4-bit.${fits.length ? ` Cheapest card in India that runs it: ${fits[0].name} at ${inr(inRow(fits[0]).v)}.` : ""} Memory for 4, 8 and 16-bit, with dated shop prices.`, canonical: AI_URL(id), depth, body, active: "ai",
+    jsonld: { "@context": "https://schema.org", "@type": "Article", headline: `Which GPU can run ${name}?`, dateModified: IN_NOW.checked, publisher: { "@type": "Organization", name: "GPU Atlas" }, mainEntityOfPage: AI_URL(id) } });
+}
+
+function searchHubPage() {
+  const depth = 1, p = up(depth);
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "guides/")}">Guides</a></nav>
+    <div class="page-head"><h1>Quick answers for gamers and AI users</h1><p class="lead">Pick your budget or the AI model you want to run. Each answer uses Indian shop prices checked ${esc(fmtDate(IN_NOW.checked))}.</p></div>
+    <div class="section"><h2>I play games: best card under…</h2><ul class="facts">${BUDGET_PAGES.map((b) => `<li><a href="${dir(`${p}best-gpu-under/${b.slug}/`)}">${esc(b.label)}</a>: ${esc(b.cards[0].name)} at ${esc(inr(inRow(b.cards[0]).v))}</li>`).join("")}</ul></div>
+    <div class="section"><h2>I run AI: which GPU for…</h2><ul class="facts">${AI_MODELS.map(([id, n, b]) => `<li><a href="${dir(`${p}ai/${id}/`)}">${esc(n)}</a>: about ${aiNeed(b, AI_Q[0][2], 0)} GB at 4-bit</li>`).join("")}</ul></div>`;
+  return layout({ title: "Best GPU by budget and by AI model, India — GPU Atlas", desc: "Quick answers: the best graphics card under each budget in India, and which GPU runs each popular AI model, at dated shop prices.", canonical: `${SITE}/best-gpu-under/`, depth, body, active: "guides" });
+}
+
 function aiOgSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#f5f6f4"/><rect width="1200" height="12" fill="#0d6b7d"/>
@@ -1374,7 +1440,7 @@ write("laptop-gpus/index.html", laptopPage());
 write("ai-checker/index.html", aiCheckerPage());
 if (IN_NOW) write("gpu-price-ranking/index.html", rankingPage());
 if (D.COUNTRY_PRICES) write("gpu-prices-by-country/index.html", countryPage());
-if (IN_NOW) { write("best-gpu-india/index.html", bestIndiaPage()); write("price-drops/index.html", priceDropsPage()); write("price-drops/feed.xml", priceFeed()); }
+if (IN_NOW) { write("best-gpu-under/index.html", searchHubPage()); for (const b of BUDGET_PAGES) write(`best-gpu-under/${b.slug}/index.html`, budgetPage(b)); for (const m of AI_MODELS) write(`ai/${m[0]}/index.html`, aiModelPage(m)); write("best-gpu-india/index.html", bestIndiaPage()); write("price-drops/index.html", priceDropsPage()); write("price-drops/feed.xml", priceFeed()); }
 write("architectures/index.html", archIndex());
 for (const a of ARCH_LIST) write(`architectures/${a.slug}/index.html`, archPage(a));
 for (const x of SERIES) write(`series/${x.slug}/index.html`, seriesPage(x));
@@ -1396,7 +1462,7 @@ const urls = [
   { loc: `${SITE}/ai-checker/`, lastmod: BUILD_DATE, pr: "0.9" },
   { loc: `${SITE}/gpu-price-ranking/`, lastmod: BUILD_DATE, pr: "0.9" },
   ...(D.COUNTRY_PRICES ? [{ loc: `${SITE}/gpu-prices-by-country/`, lastmod: D.COUNTRY_PRICES.checked, pr: "0.8" }] : []),
-  ...(IN_NOW ? [{ loc: BEST_URL, lastmod: IN_NOW.checked, pr: "0.9" }, { loc: DROPS_URL, lastmod: IN_NOW.checked, pr: "0.8" }] : []),
+  ...(IN_NOW ? [{ loc: `${SITE}/best-gpu-under/`, lastmod: IN_NOW.checked, pr: "0.8" }, ...BUDGET_PAGES.map((b) => ({ loc: BUDGET_URL(b), lastmod: IN_NOW.checked, pr: "0.9" })), ...AI_MODELS.map((m) => ({ loc: AI_URL(m[0]), lastmod: IN_NOW.checked, pr: "0.8" })), { loc: BEST_URL, lastmod: IN_NOW.checked, pr: "0.9" }, { loc: DROPS_URL, lastmod: IN_NOW.checked, pr: "0.8" }] : []),
   { loc: `${SITE}/compare/`, lastmod: BUILD_DATE, pr: "0.7" },
   ...VS.map((v) => ({ loc: `${SITE}/compare/${v.slug}/`, lastmod: BUILD_DATE, pr: "0.7" })),
   ...BRANDS.map((b) => ({ loc: `${SITE}/brands/${brandSlug(b)}/`, lastmod: BUILD_DATE, pr: "0.8" })),
