@@ -99,17 +99,18 @@
     const archs = [...new Set(LIST.map((g) => g.arch))].sort();
 
     app.innerHTML = `
-      <div class="home-hero">
-        <h1>Buy the right GPU at the real price</h1>
-        <p class="lead">Specs for ${LIST.length} graphics cards, laptop GPUs and AI chips with a source for every number, street prices in India checked every month, and tools that pick one for your budget.</p>
-        <div class="tasks">
-          <a class="task" href="${SUF_DIR("gpu-finder/")}"><b>Buy a graphics card</b><span>Tell us what you play and what you can spend. Get a shortlist with reasons.</span></a>
-          <a class="task" href="${SUF_DIR("laptop-gpus/")}"><b>Buy a gaming laptop</b><span>Laptop GPUs side by side, with power limits and where to find them.</span></a>
-          <a class="task" href="${SUF_DIR("ai-checker/")}"><b>Run AI on my PC</b><span>See which AI models, like Llama, Qwen and gpt-oss, fit in your GPU's memory.</span></a>
-          <a class="task" href="${SUF_DIR("price-drops/")}"><b>Check today's prices</b><span>Lowest street price in India for every current card, and how it moved.</span></a>
-        </div>
-      </div>
-      ${(() => { const H = window.GPU_ATLAS_HOME; if (!H || !H.picks || !H.picks.length) return ""; return `<div class="value-strip"><div class="vs-head"><h2>Best value in India right now</h2><span class="sub">Prices checked ${esc(H.checked)} · <a href="${SUF_DIR("best-gpu-india/")}">Every budget</a></span></div><div class="vs-row">${H.picks.map((x) => `<a class="vs-card" href="${page(x.id)}"><span class="vs-budget">${esc(x.label)}</span><b>${esc(x.name)}</b><span class="vs-price">${esc(x.price)}</span><span class="sub">${esc(x.mem)}</span></a>`).join("")}</div></div>`; })()}
+      ${(() => { const H = window.GPU_ATLAS_HOME || {}; const T = H.tag;
+        const hero = `<div class="ha"><div class="ha-copy"><h1>What a graphics card really costs in India this week</h1>
+          <p class="lead">Shop prices checked by hand at Indian stores, dated and linked. Specs for ${LIST.length} graphics cards, laptop GPUs and AI chips, with a source for every number.</p>
+          <form class="ha-search" id="heroSearch" role="search"><label class="sr-only" for="heroQ">Search a GPU</label><input id="heroQ" type="search" placeholder="Search a GPU, like RTX 5070" autocomplete="off"><button type="submit">Find price</button></form></div>
+          ${T ? `<div class="ha-tagwrap"><a class="price-tag" href="${page(T.id)}"><span class="pt-name">${esc(T.name)}</span><span class="pt-price">${esc(T.price)}</span><span class="pt-note">${esc(T.note)}</span>${T.launch ? `<span class="pt-launch">${esc(T.launch)}</span>` : ""}</a></div>` : ""}</div>`;
+        const board = H.picks && H.picks.length ? `<section class="board" aria-labelledby="boardH"><h2 id="boardH">The price board</h2><p class="sub">${esc(H.edition || "")} edition. The best card at each budget, checked ${esc(H.checked)}. <a href="${SUF_DIR("best-gpu-india/")}">Every budget</a></p>
+          <div class="board-row">${H.picks.map((x) => `<a class="bcard" href="${page(x.id)}"><span class="b-budget">${esc(x.label)}</span><b>${esc(x.name)}</b><span class="b-price">${esc(x.price)}</span><span class="sub">${esc(x.mem)}</span></a>`).join("")}</div></section>` : "";
+        const rows = (list, href) => `<ul class="sp-rows">${list.map((x) => `<li><a href="${href(x)}"><span class="sp-k">${esc(x.k)}</span><span class="sp-name">${esc(x.name)}<span class="sp-sub">${esc(x.sub)}</span></span><span class="sp-price">${esc(x.price)}</span></a></li>`).join("")}</ul>`;
+        const split = H.game && H.ai ? `<div class="split">
+          <section class="sp-game" aria-labelledby="spG"><h2 id="spG">I play games</h2><p class="sp-lead">Pick your screen. This is the cheapest card for it at this month's prices.</p>${rows(H.game, (x) => page(x.id))}<a class="sp-btn" href="${SUF_DIR("gpu-finder/")}">Find my gaming card</a></section>
+          <section class="sp-ai" aria-labelledby="spA"><h2 id="spA">I run AI models</h2><p class="sp-lead">Memory decides what runs. The cheapest card in India for each model, at 4-bit with short chats.</p>${rows(H.ai, (x) => SUF_DIR(`ai/${x.model}/`))}<a class="sp-btn" href="${SUF_DIR("ai-checker/")}">Check a model</a></section></div>` : "";
+        return hero + board + split; })()}
       <div class="recent"><h2>Recently launched</h2><div class="devs">${recent().map((g) => `<a class="dev" href="${page(g.id)}"><time>${esc(fmtDate(g.launch))}</time><p><strong>${esc(g.name)}.</strong> ${esc(blurb(g))}</p></a>`).join("")}</div></div>
       <h2 class="db-title">GPU database</h2>
       <div class="tabs" role="tablist">
@@ -140,6 +141,8 @@
       renderTable();
     }));
     app.querySelector("#q").addEventListener("input", (e) => { state.q = e.target.value; renderTable(); });
+    const hs = app.querySelector("#heroSearch");
+    if (hs) hs.addEventListener("submit", (e) => { e.preventDefault(); const v = app.querySelector("#heroQ").value.trim(); const q = app.querySelector("#q"); q.value = v; state.q = v; renderTable(); (app.querySelector(".db-title") || q).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); q.focus({ preventScroll: true }); });
     app.querySelector("#arch").addEventListener("change", (e) => { state.arch = e.target.value; renderTable(); });
     app.querySelector("#status").addEventListener("change", (e) => { state.status = e.target.value; renderTable(); });
     app.querySelector("#maxPrice").addEventListener("input", (e) => { state.maxPrice = e.target.value; renderTable(); });

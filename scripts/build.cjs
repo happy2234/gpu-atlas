@@ -34,7 +34,9 @@ const BY_ID = Object.fromEntries(LIST.map((g) => [g.id, g]));
 const COUNTRIES = D.COUNTRIES;
 
 // ---------- helpers ----------
-const write = (rel, content) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content); };
+const TBL_LABEL = 'aria-label="Table (scrolls sideways on small screens)"';
+const numberTables = (html) => { let n = 0; return html.split(TBL_LABEL).length > 2 ? html.replace(/aria-label="Table \(scrolls sideways on small screens\)"/g, () => `aria-label="Table ${++n} (scrolls sideways on small screens)"`) : html; };
+const write = (rel, content) => { if (rel.endsWith(".html")) content = numberTables(content); const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content); };
 const copyDir = (from, to) => { fs.mkdirSync(to, { recursive: true }); for (const e of fs.readdirSync(from, { withFileTypes: true })) { const a = path.join(from, e.name), b = path.join(to, e.name); e.isDirectory() ? copyDir(a, b) : fs.copyFileSync(a, b); } };
 const up = (depth) => "../".repeat(depth);
 const dir = (p) => p + SUF; // internal directory link
@@ -94,7 +96,7 @@ function layout({ title, desc, canonical, depth, body, og, jsonld, active }) {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f5f6f4">
+  <meta name="theme-color" content="#1b2140">
   <link rel="icon" href="${p}assets/brand/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="${p}assets/brand/icon-32.png">
   <link rel="apple-touch-icon" href="${p}assets/brand/icon-180.png">
@@ -212,7 +214,7 @@ function laptopPage() {
   const gen = (g) => ({ "RTX 50": 5, "RTX 40": 4, "RTX 30": 3, "RTX 20": 2 }[g.series] || 0);
   const ord = (a, b) => gen(b) - gen(a) || (b.specs.cuda || b.specs.sp || b.specs.xe * 128 || 0) - (a.specs.cuda || a.specs.sp || a.specs.xe * 128 || 0);
   const rows = (list) => list.sort(ord).map((g) => `<tr><td><a class="model-link" href="${link(g)}">${esc(g.name)}</a><div class="sub">${esc(g.summary || "")}</div></td><td class="num">${igpu(g) ? "Shared" : g.specs.mem ? `${g.specs.mem} GB` : "—"}${g.specs.bus ? `<div class="sub">${g.specs.bus}-bit</div>` : ""}</td><td class="num">${esc(g.specs.powerRange || (igpu(g) ? "Part of the processor" : "—"))}</td><td>${esc(cores(g))}</td><td><a href="${link(g)}#where-to-buy">Find laptops</a></td></tr>`).join("");
-  const head = `<thead><tr><th>GPU</th><th>Memory</th><th>Power range (TGP)</th><th>Cores</th><th></th></tr></thead>`;
+  const head = `<thead><tr><th>GPU</th><th>Memory</th><th>Power range (TGP)</th><th>Cores</th><th><span class="sr-only">Shops</span></th></tr></thead>`;
   const cur = lap.filter((g) => g.status === "current" && !igpu(g)), ig = lap.filter(igpu), old = lap.filter((g) => g.status !== "current" && !igpu(g));
   const tbl = (h, sub, list) => list.length ? `<div class="section"><h2>${h}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data">${head}<tbody>${rows(list)}</tbody></table></div></div>` : "";
   const quick = cur.filter((g) => g.brand === "NVIDIA").sort(ord).map((g) => { const q = buyQuery(g); return `<li><b>${esc(shortName(g.name).replace(/ Laptop GPU$/, ""))}</b> ${STORES.IN.laptop.slice(0, 3).map(([n, f]) => ext(f(q), n)).join(" · ")}</li>`; }).join("");
@@ -462,8 +464,8 @@ function vsPage(v) {
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "compare/")}">Comparisons</a></nav>
     <div class="page-head"><p class="eyebrow">Head-to-head</p><h1>${esc(a.name)} vs ${esc(b.name)}</h1><div class="meta"><span>Updated ${esc(D.updated)}</span><span>Specifications from official sources</span></div></div>
     <div class="section"><h2>Key differences</h2><ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>
-    <div class="section"><h2>Specifications</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th></th><th><a href="${link(a)}">${esc(a.name)}</a></th><th><a href="${link(b)}">${esc(b.name)}</a></th></tr></thead><tbody>${rows}</tbody></table></div><p class="sub" style="margin-top:8px">Values in bold differ between the two. A dash means the spec does not apply to that brand.</p></div>
-    ${priceRows ? `<div class="section"><h2>Launch price by country</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th></th><th>${esc(shortName(a.name))}</th><th>${esc(shortName(b.name))}</th></tr></thead><tbody>${priceRows}</tbody></table></div></div>` : ""}
+    <div class="section"><h2>Specifications</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th><span class="sr-only">Spec</span></th><th><a href="${link(a)}">${esc(a.name)}</a></th><th><a href="${link(b)}">${esc(b.name)}</a></th></tr></thead><tbody>${rows}</tbody></table></div><p class="sub" style="margin-top:8px">Values in bold differ between the two. A dash means the spec does not apply to that brand.</p></div>
+    ${priceRows ? `<div class="section"><h2>Launch price by country</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th><span class="sr-only">Country</span></th><th>${esc(shortName(a.name))}</th><th>${esc(shortName(b.name))}</th></tr></thead><tbody>${priceRows}</tbody></table></div></div>` : ""}
     ${rev(a) || rev(b) ? `<div class="section"><h2>Independent reviews</h2><ul class="plain">${rev(a)}${rev(b)}</ul></div>` : ""}
     <div class="section"><p>Not sure which to pick? Try the <a href="${dir(p + "gpu-finder/")}">GPU finder</a>. Full spec sheets: <a href="${link(a)}">${esc(a.name)}</a> · <a href="${link(b)}">${esc(b.name)}</a>.</p>
     ${more.length ? `<p class="sub">More comparisons: ${more.map((x) => `<a href="${dir(p + "compare/" + x.slug + "/")}">${esc(vsName(x))}</a>`).join(" · ")}</p>` : ""}</div>`;
@@ -838,33 +840,33 @@ function shareSvg() {
   const W = 1080, H = 1350, top = 316, rowH = 104, x0 = 60, w = W - 120;
   const rows = IN_PICKS.map((x, i) => { const y = top + i * rowH, r = inRow(x.pick);
     return `<rect x="${x0}" y="${y}" width="${w}" height="${rowH - 12}" rx="14" fill="#ffffff" stroke="#e3e5e1"/>
-    <text x="${x0 + 28}" y="${y + 36}" font-family="Inter" font-weight="600" font-size="23" fill="#6b6760">${xml(x.label)}</text>
-    <text x="${x0 + 28}" y="${y + 72}" font-family="Inter" font-weight="700" font-size="32" fill="#1f1d1a">${xml(x.pick.name)}</text>
-    <text x="${x0 + w - 28}" y="${y + 48}" text-anchor="end" font-family="Inter" font-weight="700" font-size="34" fill="#0d6b7d">${xml(inr(r.v))}</text>
+    <text x="${x0 + 28}" y="${y + 36}" font-family="Inter" font-weight="600" font-size="23" fill="#5a6180">${xml(x.label)}</text>
+    <text x="${x0 + 28}" y="${y + 72}" font-family="Inter" font-weight="700" font-size="32" fill="#1b2140">${xml(x.pick.name)}</text>
+    <text x="${x0 + w - 28}" y="${y + 48}" text-anchor="end" font-family="Inter" font-weight="700" font-size="34" fill="#1d3fb8">${xml(inr(r.v))}</text>
     <text x="${x0 + w - 28}" y="${y + 76}" text-anchor="end" font-family="Inter" font-size="20" fill="#77726b">${xml(`${memText(x.pick) || ""} · ${useFor(x.pick).split(",")[0]}`)}</text>`; }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <rect width="${W}" height="${H}" fill="#f5f6f4"/><rect width="${W}" height="12" fill="#0d6b7d"/>
+  <rect width="${W}" height="${H}" fill="#f3f4f7"/><rect width="${W}" height="12" fill="#1d3fb8"/>
   <image x="${x0}" y="58" width="326" height="60" href="${LOGO_URI}"/>
-  <text x="${x0}" y="196" font-family="Inter" font-weight="700" font-size="58" fill="#1f1d1a">Best GPU for every budget</text>
-  <text x="${x0}" y="258" font-family="Inter" font-weight="600" font-size="38" fill="#0d6b7d">India · ${xml(IN_ED.label)} · real street prices</text>
+  <text x="${x0}" y="196" font-family="Inter" font-weight="700" font-size="58" fill="#1b2140">Best GPU for every budget</text>
+  <text x="${x0}" y="258" font-family="Inter" font-weight="600" font-size="38" fill="#1d3fb8">India · ${xml(IN_ED.label)} · real street prices</text>
   ${rows}
-  <text x="${x0}" y="${H - 34}" font-family="Inter" font-size="22" fill="#6b6760">Lowest new-card prices incl. GST, checked ${xml(fmtDate(IN_NOW.checked))} (GPUPrix India).</text>
-  <text x="${W - x0}" y="${H - 34}" text-anchor="end" font-family="Inter" font-weight="700" font-size="24" fill="#1f1d1a">gpuatlas.in</text>
+  <text x="${x0}" y="${H - 34}" font-family="Inter" font-size="22" fill="#5a6180">Lowest new-card prices incl. GST, checked ${xml(fmtDate(IN_NOW.checked))} (GPUPrix India).</text>
+  <text x="${W - x0}" y="${H - 34}" text-anchor="end" font-family="Inter" font-weight="700" font-size="24" fill="#1b2140">gpuatlas.in</text>
 </svg>`;
 }
 function bestOgSvg() {
   const pick = (max) => IN_PICKS.find((x) => x.max === max);
   const hl = [pick(60000), pick(100000), pick(200000)].filter(Boolean);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f5f6f4"/><rect width="1200" height="12" fill="#0d6b7d"/>
+  <rect width="1200" height="630" fill="#f3f4f7"/><rect width="1200" height="12" fill="#1d3fb8"/>
   <image x="80" y="60" width="326" height="60" href="${LOGO_URI}"/>
-  <text x="80" y="200" font-family="Inter" font-weight="700" font-size="56" fill="#1f1d1a">Best GPU for every budget in India</text>
-  <text x="80" y="256" font-family="Inter" font-weight="600" font-size="32" fill="#0d6b7d">${xml(IN_ED.label)} · real street prices</text>
+  <text x="80" y="200" font-family="Inter" font-weight="700" font-size="56" fill="#1b2140">Best GPU for every budget in India</text>
+  <text x="80" y="256" font-family="Inter" font-weight="600" font-size="32" fill="#1d3fb8">${xml(IN_ED.label)} · real street prices</text>
   ${hl.map((x, i) => `<rect x="${80 + i * 352}" y="310" width="328" height="200" rx="16" fill="#fff" stroke="#e3e5e1"/>
-  <text x="${104 + i * 352}" y="356" font-family="Inter" font-weight="600" font-size="24" fill="#6b6760">${xml(x.label)}</text>
-  <text x="${104 + i * 352}" y="410" font-family="Inter" font-weight="700" font-size="32" fill="#1f1d1a">${xml(sn(x.pick))}</text>
-  <text x="${104 + i * 352}" y="470" font-family="Inter" font-weight="700" font-size="36" fill="#0d6b7d">${xml(inr(inRow(x.pick).v))}</text>`).join("")}
-  <text x="80" y="580" font-family="Inter" font-size="24" fill="#6b6760">Prices checked ${xml(fmtDate(IN_NOW.checked))} · gpuatlas.in/best-gpu-india</text>
+  <text x="${104 + i * 352}" y="356" font-family="Inter" font-weight="600" font-size="24" fill="#5a6180">${xml(x.label)}</text>
+  <text x="${104 + i * 352}" y="410" font-family="Inter" font-weight="700" font-size="32" fill="#1b2140">${xml(sn(x.pick))}</text>
+  <text x="${104 + i * 352}" y="470" font-family="Inter" font-weight="700" font-size="36" fill="#1d3fb8">${xml(inr(inRow(x.pick).v))}</text>`).join("")}
+  <text x="80" y="580" font-family="Inter" font-size="24" fill="#5a6180">Prices checked ${xml(fmtDate(IN_NOW.checked))} · gpuatlas.in/best-gpu-india</text>
 </svg>`;
 }
 
@@ -995,24 +997,24 @@ function countryOgSvg() {
   const X = countryData(); const list = X.rows.slice().sort((a, b) => a.index - b.index);
   const max = Math.max(...list.map((r) => r.index));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f5f6f4"/><rect width="1200" height="12" fill="#0d6b7d"/>
+  <rect width="1200" height="630" fill="#f3f4f7"/><rect width="1200" height="12" fill="#1d3fb8"/>
   <image x="80" y="50" width="272" height="50" href="${LOGO_URI}"/>
-  <text x="80" y="160" font-family="Inter" font-weight="700" font-size="50" fill="#1f1d1a">Where are GPUs cheapest?</text>
+  <text x="80" y="160" font-family="Inter" font-weight="700" font-size="50" fill="#1b2140">Where are GPUs cheapest?</text>
   <text x="80" y="204" font-family="Inter" font-size="26" fill="#4a4740">Price index, US = 100 · same 5 cards · ${xml(fmtDate(X.C.checked))}</text>
-  ${list.map((r, i) => { const y = 240 + i * 50, w = Math.round((r.index / max) * 640); return `<text x="80" y="${y + 30}" font-family="Inter" font-weight="600" font-size="24" fill="#1f1d1a">${xml(r.name)}</text><rect x="330" y="${y + 10}" width="${w}" height="26" rx="4" fill="#0d6b7d"/><text x="${340 + w}" y="${y + 31}" font-family="Inter" font-weight="700" font-size="24" fill="#1f1d1a">${r.index}</text>`; }).join("")}
-  <text x="1120" y="600" text-anchor="end" font-family="Inter" font-weight="700" font-size="24" fill="#1f1d1a">gpuatlas.in</text>
+  ${list.map((r, i) => { const y = 240 + i * 50, w = Math.round((r.index / max) * 640); return `<text x="80" y="${y + 30}" font-family="Inter" font-weight="600" font-size="24" fill="#1b2140">${xml(r.name)}</text><rect x="330" y="${y + 10}" width="${w}" height="26" rx="4" fill="#1d3fb8"/><text x="${340 + w}" y="${y + 31}" font-family="Inter" font-weight="700" font-size="24" fill="#1b2140">${r.index}</text>`; }).join("")}
+  <text x="1120" y="600" text-anchor="end" font-family="Inter" font-weight="700" font-size="24" fill="#1b2140">gpuatlas.in</text>
 </svg>`;
 }
 function rankingOgSvg() {
   const inCards = LIST.filter((g) => g.seg === "desktop" && inRow(g) && !inRow(g).oos).sort((a, b) => inRow(a).v - inRow(b).v);
   const pick = [inCards[0], inCards[Math.floor(inCards.length / 2)], inCards[inCards.length - 1]].filter(Boolean);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f5f6f4"/><rect width="1200" height="12" fill="#0d6b7d"/>
+  <rect width="1200" height="630" fill="#f3f4f7"/><rect width="1200" height="12" fill="#1d3fb8"/>
   <image x="80" y="60" width="326" height="60" href="${LOGO_URI}"/>
-  <text x="80" y="200" font-family="Inter" font-weight="700" font-size="58" fill="#1f1d1a">Every GPU, cheapest to</text>
-  <text x="80" y="270" font-family="Inter" font-weight="700" font-size="58" fill="#0d6b7d">most expensive</text>
-  ${pick.map((g, i) => `<rect x="${80 + i * 352}" y="320" width="328" height="170" rx="16" fill="#fff" stroke="#e3e5e1"/><text x="${104 + i * 352}" y="365" font-family="Inter" font-weight="600" font-size="22" fill="#6b6760">${["Cheapest", "Middle", "Most expensive"][i]} in India</text><text x="${104 + i * 352}" y="415" font-family="Inter" font-weight="700" font-size="30" fill="#1f1d1a">${xml(shortName(g.name))}</text><text x="${104 + i * 352}" y="465" font-family="Inter" font-weight="700" font-size="34" fill="#0d6b7d">${xml(inr(inRow(g).v))}</text>`).join("")}
-  <text x="80" y="570" font-family="Inter" font-size="24" fill="#6b6760">Gaming, AI value per GB, workstation, AI PCs, laptops, data center · gpuatlas.in</text>
+  <text x="80" y="200" font-family="Inter" font-weight="700" font-size="58" fill="#1b2140">Every GPU, cheapest to</text>
+  <text x="80" y="270" font-family="Inter" font-weight="700" font-size="58" fill="#1d3fb8">most expensive</text>
+  ${pick.map((g, i) => `<rect x="${80 + i * 352}" y="320" width="328" height="170" rx="16" fill="#fff" stroke="#e3e5e1"/><text x="${104 + i * 352}" y="365" font-family="Inter" font-weight="600" font-size="22" fill="#5a6180">${["Cheapest", "Middle", "Most expensive"][i]} in India</text><text x="${104 + i * 352}" y="415" font-family="Inter" font-weight="700" font-size="30" fill="#1b2140">${xml(shortName(g.name))}</text><text x="${104 + i * 352}" y="465" font-family="Inter" font-weight="700" font-size="34" fill="#1d3fb8">${xml(inr(inRow(g).v))}</text>`).join("")}
+  <text x="80" y="570" font-family="Inter" font-size="24" fill="#5a6180">Gaming, AI value per GB, workstation, AI PCs, laptops, data center · gpuatlas.in</text>
 </svg>`;
 }
 
@@ -1158,13 +1160,13 @@ function searchHubPage() {
 
 function aiOgSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f5f6f4"/><rect width="1200" height="12" fill="#0d6b7d"/>
+  <rect width="1200" height="630" fill="#f3f4f7"/><rect width="1200" height="12" fill="#1d3fb8"/>
   <image x="80" y="60" width="326" height="60" href="${LOGO_URI}"/>
-  <text x="80" y="230" font-family="Inter" font-weight="700" font-size="68" fill="#1f1d1a">Can my GPU run</text>
-  <text x="80" y="310" font-family="Inter" font-weight="700" font-size="68" fill="#0d6b7d">this AI model?</text>
+  <text x="80" y="230" font-family="Inter" font-weight="700" font-size="68" fill="#1b2140">Can my GPU run</text>
+  <text x="80" y="310" font-family="Inter" font-weight="700" font-size="68" fill="#1d3fb8">this AI model?</text>
   <text x="80" y="390" font-family="Inter" font-size="32" fill="#4a4740">Llama, Qwen, Gemma, DeepSeek, gpt-oss: memory needed</text>
   <text x="80" y="436" font-family="Inter" font-size="32" fill="#4a4740">at 4, 8 and 16-bit, and the cheapest GPUs that fit.</text>
-  <text x="80" y="570" font-family="Inter" font-weight="700" font-size="28" fill="#1f1d1a">gpuatlas.in/ai-checker</text>
+  <text x="80" y="570" font-family="Inter" font-weight="700" font-size="28" fill="#1b2140">gpuatlas.in/ai-checker</text>
 </svg>`;
 }
 
@@ -1173,7 +1175,7 @@ function xml(s) { return String(s).replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">
 function wrap(text, max) { const words = text.split(" "); const lines = [""]; for (const w of words) { const l = lines[lines.length - 1]; if ((l + " " + w).trim().length > max && l) lines.push(w); else lines[lines.length - 1] = (l + " " + w).trim(); } return lines; }
 const LOGO_URI = "data:image/png;base64," + fs.readFileSync(path.join(ROOT, "assets/brand/logo-light.png")).toString("base64");
 function ogSvg(g) {
-  const color = BRAND_COLOR[g.brand] || "#0d6b7d";
+  const color = BRAND_COLOR[g.brand] || "#1d3fb8";
   const name = g.name.replace(/ \(unconfirmed\)$/, "");
   const size = name.length > 30 ? 58 : 72;
   const lines = wrap(name, name.length > 30 ? 26 : 22).slice(0, 2);
@@ -1205,7 +1207,7 @@ function ogSvg(g) {
 }
 function defaultSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f5f6f4"/><rect width="1200" height="12" fill="#0d6b7d"/>
+  <rect width="1200" height="630" fill="#f3f4f7"/><rect width="1200" height="12" fill="#1d3fb8"/>
   <image x="80" y="140" width="652" height="120" href="${LOGO_URI}"/>
   <text x="80" y="310" font-family="Inter" font-size="40" fill="#4a4743">NVIDIA, AMD, Intel &amp; Apple GPU reference</text>
   <text x="80" y="380" font-family="Inter" font-size="30" fill="#77726b">${LIST.length} spec sheets · launch prices by country · sources</text>
@@ -1234,6 +1236,24 @@ function renderPngs() {
   return n;
 }
 
+// ---------- Homepage data (design A): price tag, gamer rows, AI rows ----------
+function homeTag() {
+  const g = BY_ID["rtx-5070"] && inRow(BY_ID["rtx-5070"]) ? BY_ID["rtx-5070"] : IN_PICKS[0] && IN_PICKS[0].pick; if (!g) return null;
+  const r = inRow(g), was = IN_PREV && IN_PREV.prices[g.id] ? IN_PREV.prices[g.id].v : null;
+  const fx = D.COUNTRY_PRICES && D.COUNTRY_PRICES.fx && D.COUNTRY_PRICES.fx.perEUR;
+  const conv = g.msrp && fx ? Math.round(g.msrp * fx.INR / fx.USD / 100) * 100 : null;
+  const dd = new Date(r.date + "T00:00:00Z");
+  const move = was == null ? "" : r.v === was ? " Same as last month." : ` ${r.v < was ? "Down" : "Up"} ${Math.abs(pct(r.v, was))}% from last month.`;
+  return { id: g.id, name: `${g.name}, ${memText(g) || ""}`.replace(/, $/, ""), price: inr(r.v), note: `Lowest in-stock price, checked ${dd.getUTCDate()} ${MONTHS[dd.getUTCMonth()].slice(0, 3)} at GPUPrix.${move}`, launch: conv ? `Launch price $${g.msrp}, about ${inr(conv)} before GST` : "" };
+}
+function homeGame() {
+  return [["1080p", 0], ["1440p", 349], ["4K", 749]].map(([k, min]) => { const g = inPool.filter((x) => x.msrp >= min).sort((a, b) => inRow(a).v - inRow(b).v)[0]; return g ? { k, id: g.id, name: g.name, price: inr(inRow(g).v), sub: `${memText(g) || ""}. ${useFor(g)[0].toUpperCase()}${useFor(g).slice(1)}.` } : null; }).filter(Boolean);
+}
+function homeAi() {
+  return ["llama31-8b", "qwen3-14b", "gptoss-20b"].map((id) => { const m = AI_MODELS.find((x) => x[0] === id); if (!m) return null; const need = aiNeed(m[2], AI_Q[0][2], 0);
+    const g = AI_POOL.filter((x) => x.specs.mem - need >= 0.5).sort((a, b) => inRow(a).v - inRow(b).v)[0]; return g ? { k: m[1].replace(/ \(MoE\)$/, ""), model: id, name: g.name, price: inr(inRow(g).v), sub: `${memText(g)}. ${m[1].replace(/ \(MoE\)$/, "")} needs about ${need} GB at 4-bit.` } : null; }).filter(Boolean);
+}
+
 // ---------- index (SPA) with SEO additions ----------
 function indexHtml() {
   let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -1243,7 +1263,7 @@ function indexHtml() {
   <meta property="og:image" content="${SITE}/og/default.png">
   <meta name="twitter:card" content="summary_large_image">
 ${SUF ? `  <script>window.GPU_ATLAS_LINK_SUFFIX=${JSON.stringify(SUF)};</script>\n` : ""}`;
-  const homeData = IN_NOW ? { checked: fmtDate(IN_NOW.checked), picks: IN_PICKS.filter((x) => [60000, 100000, 125000, 200000].includes(x.max)).map((x) => ({ id: x.pick.id, label: x.label, name: x.pick.name, price: inr(inRow(x.pick).v), mem: `${memText(x.pick) || ""} · ${useFor(x.pick).split(",")[0]}` })) } : null;
+  const homeData = IN_NOW ? { checked: fmtDate(IN_NOW.checked), edition: IN_ED.label, tag: homeTag(), game: homeGame(), ai: homeAi(), picks: IN_PICKS.filter((x) => [60000, 100000, 125000, 200000].includes(x.max)).map((x) => ({ id: x.pick.id, label: x.label, name: x.pick.name, price: inr(inRow(x.pick).v), mem: `${memText(x.pick) || ""} · ${useFor(x.pick).split(",")[0]}` })) } : null;
   html = html.replace("</head>", head + (homeData ? `  <script>window.GPU_ATLAS_HOME=${JSON.stringify(homeData).replace(/</g, "\\u003c")};</script>\n` : "") + "</head>");
   html = html.replace(/(href|src)="assets\/([\w-]+\.(?:css|js))"/g, (m, a, f) => `${a}="assets/${f}?v=${ASSET_V}"`);
   html = html.replace(/<nav class="nav" aria-label="Main">[\s\S]*?<\/nav>/, `<nav class="nav" aria-label="Main">${NAV("", true).map(([l, h, k]) => `<a href="${h}"${k === "finder" ? ' class="cta"' : ""}${["database", "compare"].includes(k) ? ` data-route="${k}"` : ""}>${l}</a>`).join("")}</nav>`);
@@ -1429,7 +1449,9 @@ fs.copyFileSync(path.join(ROOT, "assets/brand/favicon.ico"), path.join(OUT, "fav
 for (const f of fs.readdirSync(ROOT)) if (/^google[0-9a-f]+\.html$|^BingSiteAuth\.xml$|^yandex_[0-9a-f]+\.html$/.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 const pngs = process.env.SKIP_IMAGES ? 0 : renderPngs();
 write("index.html", indexHtml());
-for (const g of LIST) write(`gpu/${g.id}/index.html`, productPage(g));
+// Product pages go straight from h1 to section headings: lift h3/h4 inside <main> one level (styled as before via data-h).
+const liftHeadings = (html) => html.replace(/<main[\s\S]*?<\/main>/, (m) => m.replace(/<h3(?=[ >])/g, '<h2 data-h="3"').replace(/<\/h3>/g, "</h2>").replace(/<h4(?=[ >])/g, '<h3 data-h="4"').replace(/<\/h4>/g, "</h3>"));
+for (const g of LIST) write(`gpu/${g.id}/index.html`, liftHeadings(productPage(g)));
 write("gpu/index.html", `<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../${SUF}"><link rel="canonical" href="${SITE}/"><title>GPU Atlas</title><a href="../${SUF}">GPU database</a>`);
 write("guides/index.html", guidesIndex());
 write("compare/index.html", vsIndex());
