@@ -165,8 +165,8 @@
     rows.forEach((r) => { if (!g.sources.includes(r[3])) g.sources.push(r[3]); });
   });
 
-  // ---------- India street prices: monthly snapshots (newest last) ----------
-  // Each month, append one entry. Values: lowest new-card listing on GPUPrix India on the date shown.
+  // ---------- India street prices: weekly snapshots (newest last) ----------
+  // Each week, append one entry: { checked: "YYYY-MM-DD", prices: {...} } (older monthly entries also carry month). Values: lowest new-card listing on GPUPrix India on the date shown.
   // s = GPUPrix page slug; oos = cheapest listing was out of stock (kept for history, excluded from picks).
   D.IN_HISTORY = [
     { month: "2026-11", checked: "2026-11-29", prices: {
@@ -189,13 +189,13 @@
       "rtx-5080": { v: 233809, d: "2026-11-30", s: "geforce-rtx-5080" },
       "rtx-5070-ti": { v: 169500, d: "2026-11-30", s: "geforce-rtx-5070-ti" },
       "rtx-5070": { v: 108000, d: "2026-11-30", s: "geforce-rtx-5070" },
-      "rtx-5060-ti": { v: 99600, d: "2026-12-01", s: "geforce-rtx-5060-ti-16gb", note: "16 GB. The 8 GB version was ₹61,900." },
+      "rtx-5060-ti": { v: 99600, d: "2026-12-01", s: "geforce-rtx-5060-ti-16gb", note: "The 8 GB version was ₹61,900." },
       "rtx-5060": { v: 55900, d: "2026-12-08", s: "geforce-rtx-5060" },
       "rtx-5050": { v: 49000, d: "2026-11-29", s: "geforce-rtx-5050" },
       "rx-9070-xt": { v: 107500, d: "2026-11-30", s: "radeon-rx-9070-xt" },
       "rx-9070": { v: 89900, d: "2026-11-29", s: "radeon-rx-9070" },
       "rx-9070-gre": { v: 69950, d: "2026-12-01", s: "radeon-rx-9070-gre", note: "Out of stock at this price; in stock from ₹84,900", oos: true },
-      "rx-9060-xt": { v: 56319, d: "2026-12-01", s: "radeon-rx-9060-xt-16gb", note: "16 GB." },
+      "rx-9060-xt": { v: 56319, d: "2026-12-01", s: "radeon-rx-9060-xt-16gb" },
       "arc-b580": { v: 37895, d: "2026-12-01", s: "arc-b580", note: "Out of stock at this price", oos: true },
       "arc-b570": { v: 39990, d: "2026-11-29", s: "arc-b570" }
     } }

@@ -726,3 +726,22 @@ h2[data-h="3"] { font-size: 15px; margin: 0 0 10px; font-weight: 650; letter-spa
 .panel h2[data-h="3"] { font-size: 13px; margin-bottom: 10px; }
 .buy-group h3[data-h="4"] { margin: 12px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
 .buy-tabs:not([hidden]) ~ .buy-groups h3[data-h="4"] { display: none; }
+.pt-head { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; }
+.trk { margin: 0 0 40px; }
+.trk-head h2 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+.trk-head .sub { margin: 4px 0 14px; font-size: 15.5px; }
+table.tracker td { vertical-align: top; }
+table.tracker .num b { font-size: 17px; }
+.deal { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--text); }
+.deal-low, .deal-good { background: #e3f4ea; border-color: #8fcaa6; color: #0f5530; }
+.deal-high { background: #fdeee4; border-color: #e9b593; color: #7a3410; }
+.deal-oos, .deal-none { color: var(--text-2); }
+[data-theme="dark"] .deal-low, [data-theme="dark"] .deal-good { background: #12301f; border-color: #2f6b49; color: #a6e3bd; }
+[data-theme="dark"] .deal-high { background: #3a1f12; border-color: #7a4325; color: #f6c3a2; }
+.btn.sm { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.watch-btn[aria-pressed="true"] { background: var(--tag); color: var(--navy); border-color: var(--tag-edge); }
+.deal-box { margin: 10px 0 14px; padding: 14px 16px; border: 1px solid var(--border); border-left: 0; border-radius: 12px; background: var(--surface); }
+.deal-box .db-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0 0 6px; }
+.db-price { font-size: 24px; font-weight: 800; }
+details.how { margin-top: 12px; }
+details.how summary { cursor: pointer; font-weight: 600; }

@@ -52,7 +52,7 @@ function hasOg(id) { return fs.existsSync(path.join(OUT, "og", `${id}.png`)); }
 
 
 // ---------- shared navigation and footer (static pages and the app shell use the same) ----------
-const NAV = (p, app = false) => [["Database", app ? "#database" : dir(p) || "./", "database"], ["GPU finder", dir(`${p}gpu-finder/`), "finder"], ["Laptops", dir(`${p}laptop-gpus/`), "laptops"], ["AI checker", dir(`${p}ai-checker/`), "ai"], ["Prices", dir(`${p}price-drops/`), "prices"], ["Compare", app ? "#compare" : `${dir(p)}#compare`, "compare"], ["Guides", dir(`${p}guides/`), "guides"]];
+const NAV = (p, app = false) => [["Price tracker", dir(`${p}price-drops/`), "prices"], ["Database", app ? "#database" : dir(p) || "./", "database"], ["GPU finder", dir(`${p}gpu-finder/`), "finder"], ["Laptops", dir(`${p}laptop-gpus/`), "laptops"], ["AI checker", dir(`${p}ai-checker/`), "ai"], ["Compare", app ? "#compare" : `${dir(p)}#compare`, "compare"], ["Guides", dir(`${p}guides/`), "guides"]];
 function footerHtml(p, app = false) {
   const L = (href, text) => `<a href="${href}">${text}</a>`;
   const g = (sl) => dir(`${p}guides/${sl}/`);
@@ -266,11 +266,13 @@ function productPage(g) {
     return `<dt>${esc(c.name)}</dt><dd class="${v == null ? "txt dim" : "num"}">${v == null ? "Not published" : esc(money(v, c.code))}</dd>`;
   }).join("")}</dl>${g.regionNote ? `<p class="sub" style="margin-top:8px">${esc(g.regionNote)}</p>` : ""}</section>` : "";
 
-  const street = g.street && g.street.length ? `<section class="spec-group"><h3>Price check: launch vs. street</h3>
+  const street = g.street && g.street.length ? `<section class="spec-group"><h3>Price check: launch vs. street</h3>${(() => { const d = IN_NOW && IN_NOW.prices[g.id] ? dealInfo(g) : null; if (!d) return "";
+      return `<div class="deal-box"><p class="db-top">${dealPill(d)} <span class="db-price">${esc(inr(d.r.v))}</span> <span class="sub">lowest new price in India, ${esc(fmtDate(d.r.date))}</span></p>
+      <p class="sub">${d.vsL != null ? `${d.vsL > 0 ? `${d.vsL}% above` : d.vsL < 0 ? `${-d.vsL}% below` : "Same as"} the ${esc(d.L.basis)}. ` : ""}Lowest we've tracked: ${esc(inr(d.low))}.${d.hist.length > 1 ? ` History: ${d.hist.map((h) => `${esc(fmtDate(h.d))} ${esc(inr(h.v))}`).join(", ")}.` : ""} <a href="${dir(up(2) + "price-drops/")}">All tracked prices</a></p></div>`; })()}
     <table class="street"><thead><tr><th>Country</th><th>Launch price</th><th>Reported street price</th><th>Change</th><th>Checked</th></tr></thead><tbody>${g.street.map((r) => {
       const c = COUNTRIES.find((x) => x.code === r.c); const lp = priceIn(g, r.c); const ch = lp != null ? pct(r.v, lp) : null; const src = D.SOURCES[r.src];
       return `<tr><td>${esc(c ? c.name : r.c)}${r.note ? `<div class="sub">${esc(r.note)}</div>` : ""}</td><td class="num">${lp != null ? esc(money(lp, r.c)) : "—"}</td><td class="num">${esc(money(r.v, r.c))}</td><td>${ch != null ? `<span class="up">${ch > 0 ? "+" : ""}${ch}%</span>` : "—"}</td><td><span class="sub">${esc(fmtDate(r.date))}${src ? ` · <a href="${esc(src.u)}" rel="noopener" target="_blank">source</a>` : ""}</span></td></tr>`;
-    }).join("")}</tbody></table><p class="sub" style="margin-top:8px">Street prices are dated snapshots of the lowest new-card price reported by the named source. They change daily and are refreshed monthly.</p>${streetChart(g)}</section>` : "";
+    }).join("")}</tbody></table><p class="sub" style="margin-top:8px">Street prices are dated snapshots of the lowest new-card price reported by the named source. They change daily; India prices are checked weekly.</p>${streetChart(g)}</section>` : "";
 
   const variants = g.variants && g.variants.length ? `<section class="spec-group"><h3>Variants &amp; versions</h3>${g.variants.map((v) => `<div class="variant"><b>${esc(v.name)}</b><span>${esc(v.diff)}</span></div>`).join("")}</section>` : "";
   const sources = (g.sources || []).map((k) => D.SOURCES[k]).filter(Boolean);
@@ -740,6 +742,53 @@ const useFor = (g) => { const m = memNum(g) || 0; if (g.msrp >= 999) return "4K 
 const psuFor = (g) => typeof g.specs.power === "number" ? Math.ceil((g.specs.power + 250) / 50) * 50 : null;
 const sn = (g) => shortName(g.name);
 const changeTxt = (now, was) => { const c = pct(now, was); return c == null ? "—" : c === 0 ? "No change" : `${c > 0 ? "+" : "−"}${Math.abs(c)}%`; };
+// ---------- Deal check: is today's India price a good deal? ----------
+// Compares the latest price with (a) the lowest we've tracked and (b) the launch price: the official Indian launch price
+// where the maker published one, otherwise the US launch price at the ECB rate plus 18% GST. Both bases are shown.
+const FX_IN = D.COUNTRY_PRICES && D.COUNTRY_PRICES.fx && D.COUNTRY_PRICES.fx.perEUR ? D.COUNTRY_PRICES.fx.perEUR.INR / D.COUNTRY_PRICES.fx.perEUR.USD : null;
+const snapId = (s) => s.month && /^\d{4}-\d{2}$/.test(s.month) && IN_HIST.filter((x) => x.month === s.month).length === 1 ? s.month : `p-${s.checked}`;
+function launchIn(g) {
+  // Skip the official Indian price when it is for a different memory version than the one tracked (its note says so).
+  const off = /version/i.test(g.regionNote || "") ? null : priceIn(g, "IN"); if (off != null) return { v: off, basis: `official India launch price ${inr(off)}` };
+  if (g.msrp && FX_IN) { const v = Math.round((g.msrp * FX_IN * 1.18) / 100) * 100; return { v, basis: `US launch price $${g.msrp} at today's rate plus 18% GST (${inr(v)})` }; }
+  return null;
+}
+function dealInfo(g) {
+  const r = inRow(g); if (!r) return null;
+  const hist = IN_HIST.filter((s) => s.prices[g.id]).map((s) => ({ d: s.checked, v: s.prices[g.id].v }));
+  const low = Math.min(...hist.map((h) => h.v)), was = IN_PREV && IN_PREV.prices[g.id] ? IN_PREV.prices[g.id].v : null;
+  const L = launchIn(g), vsL = L ? pct(r.v, L.v) : null;
+  let k, t;
+  if (r.oos) { k = "oos"; t = "Out of stock at this price"; }
+  else if (hist.length > 1 && r.v <= low && hist.some((h) => h.v > r.v)) { k = "low"; t = "Lowest price we've tracked"; }
+  else if (vsL != null && vsL <= 10) { k = "good"; t = "Close to launch price"; }
+  else if (vsL != null && vsL <= 30) { k = "ok"; t = "Above launch price"; }
+  else if (vsL != null) { k = "high"; t = "Far above launch price"; }
+  else { k = "none"; t = "No launch price to compare"; }
+  return { r, hist, low, was, L, vsL, k, t };
+}
+const DEAL_ICON = { low: "▼", good: "✓", ok: "•", high: "!", oos: "×", none: "–" };
+const dealPill = (d) => `<span class="deal deal-${d.k}"><span aria-hidden="true">${DEAL_ICON[d.k]}</span> ${esc(d.t)}</span>`;
+const TRACKED = () => Object.keys(IN_NOW ? IN_NOW.prices : {}).map((id) => BY_ID[id]).filter((g) => g && inRow(g));
+// One table used on the homepage feed data and the tracker page.
+function trackerTable(p, label) {
+  const link = (g) => `${p}gpu/${g.id}/${SUF}`;
+  const rows = TRACKED().map((g) => [g, dealInfo(g)]).sort((a, b) => a[1].r.v - b[1].r.v);
+  return `<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(label)} (scrolls sideways on small screens)"><table class="data tracker"><thead><tr><th>Card</th><th>Lowest price now</th><th>Since last check</th><th>Vs launch price</th><th>Lowest tracked</th><th>Deal check</th><th><span class="sr-only">Watch</span></th></tr></thead><tbody>${rows.map(([g, d]) => {
+    const c = d.was != null ? pct(d.r.v, d.was) : null, src = D.SOURCES[d.r.src];
+    return `<tr><td><a class="model-link" href="${link(g)}">${esc(g.name)}</a><div class="sub">${esc(memText(g) || "")}${d.r.note ? `. ${esc(d.r.note)}` : ""}</div></td>
+      <td class="num"><b>${esc(inr(d.r.v))}</b><div class="sub">${esc(fmtDate(d.r.date))}${src ? ` · <a href="${esc(src.u)}" rel="noopener" target="_blank">source</a>` : ""}</div></td>
+      <td class="num">${c == null ? `<span class="dim">New</span>` : c === 0 ? "No change" : `<span class="${c < 0 ? "down" : "up"}">${c < 0 ? "▼ " : "▲ "}${esc(changeTxt(d.r.v, d.was))}</span><div class="sub">was ${esc(inr(d.was))}</div>`}</td>
+      <td class="num">${d.vsL == null ? `<span class="dim">—</span>` : `${d.vsL > 0 ? "+" : ""}${d.vsL}%<div class="sub" title="${esc(d.L.basis)}">vs ${esc(inr(d.L.v))}</div>`}</td>
+      <td class="num">${esc(inr(d.low))}</td>
+      <td>${dealPill(d)}</td>
+      <td>${d.r.oos ? "" : `<button class="btn sm watch-btn" type="button" data-id="${esc(g.id)}" data-v="${d.r.v}" aria-pressed="false">Watch</button>`}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+// Watch buttons anywhere on a page (prices kept in this browser only).
+const WATCH_JS = `<script>(function(){var K="gpuatlas:watch",get=function(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return{}}},put=function(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+  var bs=document.querySelectorAll(".watch-btn");function show(){var o=get();bs.forEach(function(b){var on=!!o[b.getAttribute("data-id")];b.setAttribute("aria-pressed",on);b.textContent=on?"Watching":"Watch";});}
+  bs.forEach(function(b){b.addEventListener("click",function(){var o=get(),id=b.getAttribute("data-id");if(o[id])delete o[id];else o[id]={v:+b.getAttribute("data-v"),d:new Date().toISOString().slice(0,10)};put(o);show();});});show();})();</script>`;
 const BEST_URL = `${SITE}/best-gpu-india/`, DROPS_URL = `${SITE}/price-drops/`, FEED_URL = `${SITE}/price-drops/feed.xml`;
 const SHARE_FILE = IN_ED ? `best-gpu-india-${IN_ED.slug}.png` : null;
 
@@ -786,6 +835,7 @@ function snapshotSummary(snap, prev) {
   if (!prev) return `First snapshot: ${Object.keys(snap.prices).length} cards tracked`;
   const rows = snapshotRows(snap, prev).filter((x) => x.was != null);
   const down = rows.filter((x) => x.r.v < x.was).length, up_ = rows.filter((x) => x.r.v > x.was).length;
+  if (!down && !up_) return "No price changes since the last check";
   return `${down} card${down === 1 ? "" : "s"} cheaper, ${up_} pricier`;
 }
 
@@ -793,37 +843,40 @@ function priceDropsPage() {
   const depth = 1, p = up(depth);
   const link = (g) => `${p}gpu/${g.id}/${SUF}`;
   const rows = snapshotRows(IN_NOW, IN_PREV);
-  const table = `<div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Card</th><th>Now</th><th>${IN_PREV ? "Last month" : "Previous"}</th><th>Change</th></tr></thead><tbody>${rows.map((x) => {
-    const c = x.was != null ? pct(x.r.v, x.was) : null;
-    return `<tr><td><a class="model-link" href="${link(x.g)}">${esc(x.g.name)}</a>${x.r.note ? `<div class="sub">${esc(x.r.note)}</div>` : ""}</td><td class="num">${esc(inr(x.r.v))}</td><td class="num">${x.was != null ? esc(inr(x.was)) : `<span class="dim">—</span>`}</td><td class="num">${c == null ? `<span class="dim">New</span>` : `<span class="${c < 0 ? "down" : c > 0 ? "up" : ""}">${esc(changeTxt(x.r.v, x.was))}</span>`}</td></tr>`;
-  }).join("")}</tbody></table></div>`;
-  const history = IN_HIST.length > 1 ? (() => { const months = IN_HIST.slice(-6); const ids = Object.keys(IN_NOW.prices).filter((id) => BY_ID[id]);
-    return `<div class="section"><h2>Price history</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Card</th>${months.map((m) => `<th id="${m.month}">${esc(fmtDate(m.checked))}</th>`).join("")}</tr></thead><tbody>${ids.map((id) => `<tr><td><a class="model-link" href="${link(BY_ID[id])}">${esc(BY_ID[id].name)}</a></td>${months.map((m) => `<td class="num">${m.prices[id] ? esc(inr(m.prices[id].v)) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`; })() : "";
+  const history = IN_HIST.length > 1 ? (() => { const months = IN_HIST.slice(-8); const ids = Object.keys(IN_NOW.prices).filter((id) => BY_ID[id]);
+    return `<div class="section"><h2>Price history</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data"><thead><tr><th>Card</th>${months.map((m) => `<th id="${snapId(m)}">${esc(fmtDate(m.checked))}</th>`).join("")}</tr></thead><tbody>${ids.map((id) => `<tr><td><a class="model-link" href="${link(BY_ID[id])}">${esc(BY_ID[id].name)}</a></td>${months.map((m) => `<td class="num">${m.prices[id] ? esc(inr(m.prices[id].v)) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`; })() : "";
   const watchData = Object.fromEntries(rows.map((x) => [x.g.id, [x.g.name, x.r.v, link(x.g)]]));
   const form = D.NEWSLETTER ? `<form class="alert-form" action="https://buttondown.com/api/emails/embed-subscribe/${esc(D.NEWSLETTER)}" method="post" target="_blank">
       <label for="amail">Email address</label><div class="alert-row"><input id="amail" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><button class="btn primary" type="submit">Email me new prices</button></div>
-      <p class="sub">One email a month when the new prices are out. Unsubscribe from any email.</p></form>` : "";
+      <p class="sub">One email a week when the new prices are out. Unsubscribe from any email.</p></form>` : "";
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "guides/")}">Guides</a></nav>
-    <div class="page-head"><p class="eyebrow">India</p><h1>GPU price tracker for India</h1>
-      <p class="lead">The lowest new-card price for every current graphics card in India, checked at the start of each month, with the change since last month.</p>
-      <div class="meta"><span id="${IN_NOW.month}">Last checked ${esc(fmtDate(IN_NOW.checked))}</span><span>${esc(snapshotSummary(IN_NOW, IN_PREV))}</span><a href="${dir(p + "best-gpu-india/")}">Best GPU for each budget</a><a href="${dir(p + "gpu-price-ranking/")}">Price rankings</a></div></div>
+    <div class="page-head"><h1>GPU price tracker for India</h1>
+      <p class="lead">The lowest new price for every popular graphics card in Indian shops, checked every week. Each card gets a deal check: is today's price the lowest we've seen, and how far is it above launch price?</p>
+      <div class="meta"><span id="${snapId(IN_NOW)}">Last checked ${esc(fmtDate(IN_NOW.checked))}</span><span>${esc(snapshotSummary(IN_NOW, IN_PREV))}</span><a href="${dir(p + "best-gpu-india/")}">Best GPU for each budget</a><a href="${dir(p + "gpu-price-ranking/")}">Price rankings</a></div></div>
+    <div class="section"><h2>Prices now</h2>${trackerTable(p, "Price tracker")}
+      <p class="sub" style="margin-top:8px">Prices are the lowest new-card listing tracked by <a href="https://gpuprix.com/india/gpus" rel="noopener" target="_blank">GPUPrix India</a>, including GST, on the date shown. Used, refurbished and imported listings are left out. Prices change daily; check the shop before you buy.</p>
+      <details class="how"><summary>How the deal check works</summary><ul class="facts">
+        <li><b>▼ Lowest price we've tracked:</b> cheaper than at any earlier check.</li>
+        <li><b>✓ Close to launch price:</b> no more than 10% above launch price.</li>
+        <li><b>• Above launch price:</b> 11% to 30% above.</li>
+        <li><b>! Far above launch price:</b> more than 30% above. Prices for many cards rose during the 2026 memory shortage, so waiting may pay off.</li>
+        <li><b>Launch price</b> is the official Indian launch price where the maker published one (NVIDIA cards), otherwise the US launch price at the ECB exchange rate plus 18% GST. Hover over or tap the figure to see which.</li></ul></details></div>
     <div class="section alerts"><h2>Get price alerts</h2>
       ${form}
       <div class="alert-ways">
-        <div><b>Watch a card.</b> Open any card's page and choose <i>Watch India price</i>. Next time you visit, it shows how much the price moved since you started watching. Watched cards stay in this browser only.</div>
-        <div><b>Follow by RSS.</b> Add <a href="feed.xml">the price feed</a> to Feedly, Inoreader or any feed reader to get each month's prices as soon as they're published.</div>
+        <div><b>Watch a card.</b> Choose <i>Watch</i> in the table above, or on any card's page. Next time you visit, it shows how much the price moved since you started watching. Watched cards stay in this browser only.</div>
+        <div><b>Follow by RSS.</b> Add <a href="feed.xml">the price feed</a> to Feedly, Inoreader or any feed reader to get each week's prices as soon as they're published.</div>
       </div>
       <div id="watchlist" class="watchlist" hidden><h3>Cards you're watching</h3><div id="wl"></div></div></div>
-    <div class="section"><h2>Prices this month</h2>${IN_PREV ? "" : `<p class="sub">This is the first month we've tracked. From next month, this table shows how each price moved.</p>`}${table}
-      <p class="sub" style="margin-top:8px">Prices are the lowest new-card listing tracked by <a href="https://gpuprix.com/india/gpus" rel="noopener" target="_blank">GPUPrix India</a>, including GST. They change daily; check the shop before you buy.</p></div>
+
     ${history}
     <script>(function(){var P=${JSON.stringify(watchData).replace(/</g, "\\u003c")},w={};try{w=JSON.parse(localStorage.getItem("gpuatlas:watch")||"{}")}catch(e){}
       var ids=Object.keys(w).filter(function(id){return P[id];});if(!ids.length)return;
       var f=function(v){return"₹"+Math.round(v).toLocaleString("en-IN");};
       document.getElementById("wl").innerHTML=ids.map(function(id){var p=P[id],was=w[id].v,c=Math.round((p[1]-was)/was*100);
         return'<div class="wl-row"><a href="'+p[2]+'">'+p[0]+'</a><span class="num">'+f(p[1])+'</span><span class="sub">'+(c===0?"Same as when you started watching":(c<0?"Down ":"Up ")+Math.abs(c)+"% from "+f(was))+'</span></div>';}).join("");
-      document.getElementById("watchlist").hidden=false;})();</script>`;
-  return layout({ title: `GPU price tracker for India: RTX 50, RX 9000 & Arc prices (${fmtDate(IN_NOW.checked)}) — GPU Atlas`, desc: `Lowest Indian street price for every current NVIDIA, AMD and Intel graphics card, checked monthly, with price alerts by RSS${D.NEWSLETTER ? " and email" : ""}.`, canonical: DROPS_URL, depth, body, og: hasOg("best-gpu-india") ? "best-gpu-india" : null, active: "prices" })
+      document.getElementById("watchlist").hidden=false;})();</script>${WATCH_JS}`;
+  return layout({ title: `GPU price tracker for India: RTX 50, RX 9000 & Arc prices (${fmtDate(IN_NOW.checked)}) — GPU Atlas`, desc: `Lowest Indian street price for every current NVIDIA, AMD and Intel graphics card, checked weekly, with a deal check and price alerts by RSS${D.NEWSLETTER ? " and email" : ""}.`, canonical: DROPS_URL, depth, body, og: hasOg("best-gpu-india") ? "best-gpu-india" : null, active: "prices" })
     .replace("</head>", `  <link rel="alternate" type="application/rss+xml" title="GPU Atlas: India GPU prices" href="${FEED_URL}">\n</head>`);
 }
 
@@ -831,7 +884,7 @@ function priceFeed() {
   const items = IN_HIST.map((snap, i) => ({ snap, prev: IN_HIST[i - 1] || null })).reverse().map(({ snap, prev }) => {
     const rows = snapshotRows(snap, prev);
     const html = `<p>Lowest new-card prices in India, checked ${fmtDate(snap.checked)}.</p><ul>${rows.map((x) => `<li><a href="${gpuUrl(x.g.id)}">${esc(x.g.name)}</a>: ${esc(inr(x.r.v))}${x.was != null ? ` (${esc(changeTxt(x.r.v, x.was))} from ${esc(inr(x.was))})` : ""}</li>`).join("")}</ul><p><a href="${BEST_URL}">Best graphics card for every budget</a> · <a href="${DROPS_URL}">Full price tracker</a></p>`;
-    return `  <item>\n    <title>${xml(`India GPU prices, ${fmtDate(snap.checked)}: ${snapshotSummary(snap, prev)}`)}</title>\n    <link>${DROPS_URL}#${snap.month}</link>\n    <guid isPermaLink="false">gpuatlas-in-prices-${snap.month}</guid>\n    <pubDate>${new Date(snap.checked + "T06:00:00Z").toUTCString()}</pubDate>\n    <description>${xml(html)}</description>\n  </item>`;
+    return `  <item>\n    <title>${xml(`India GPU prices, ${fmtDate(snap.checked)}: ${snapshotSummary(snap, prev)}`)}</title>\n    <link>${DROPS_URL}#${snapId(snap)}</link>\n    <guid isPermaLink="false">gpuatlas-in-prices-${snap.month || snap.checked}</guid>\n    <pubDate>${new Date(snap.checked + "T06:00:00Z").toUTCString()}</pubDate>\n    <description>${xml(html)}</description>\n  </item>`;
   }).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n  <title>GPU Atlas: India GPU prices</title>\n  <link>${DROPS_URL}</link>\n  <atom:link href="${FEED_URL}" rel="self" type="application/rss+xml"/>\n  <description>Monthly lowest street prices for current graphics cards in India.</description>\n  <language>en-in</language>\n${items}\n</channel>\n</rss>\n`;
 }
@@ -1238,13 +1291,18 @@ function renderPngs() {
 
 // ---------- Homepage data (design A): price tag, gamer rows, AI rows ----------
 function homeTag() {
-  const g = BY_ID["rtx-5070"] && inRow(BY_ID["rtx-5070"]) ? BY_ID["rtx-5070"] : IN_PICKS[0] && IN_PICKS[0].pick; if (!g) return null;
+  const drops = IN_PREV ? TRACKED().filter((x) => !inRow(x).oos && IN_PREV.prices[x.id] && inRow(x).v < IN_PREV.prices[x.id].v).sort((a, b) => pct(inRow(a).v, IN_PREV.prices[a.id].v) - pct(inRow(b).v, IN_PREV.prices[b.id].v)) : [];
+  const g = drops[0] || (BY_ID["rtx-5070"] && inRow(BY_ID["rtx-5070"]) ? BY_ID["rtx-5070"] : IN_PICKS[0] && IN_PICKS[0].pick); if (!g) return null;
   const r = inRow(g), was = IN_PREV && IN_PREV.prices[g.id] ? IN_PREV.prices[g.id].v : null;
   const fx = D.COUNTRY_PRICES && D.COUNTRY_PRICES.fx && D.COUNTRY_PRICES.fx.perEUR;
   const conv = g.msrp && fx ? Math.round(g.msrp * fx.INR / fx.USD / 100) * 100 : null;
   const dd = new Date(r.date + "T00:00:00Z");
-  const move = was == null ? "" : r.v === was ? " Same as last month." : ` ${r.v < was ? "Down" : "Up"} ${Math.abs(pct(r.v, was))}% from last month.`;
-  return { id: g.id, name: `${g.name}, ${memText(g) || ""}`.replace(/, $/, ""), price: inr(r.v), note: `Lowest in-stock price, checked ${dd.getUTCDate()} ${MONTHS[dd.getUTCMonth()].slice(0, 3)} at GPUPrix.${move}`, launch: conv ? `Launch price $${g.msrp}, about ${inr(conv)} before GST` : "" };
+  const move = was == null ? "" : r.v === was ? " Same as at the last check." : ` ${r.v < was ? "Down" : "Up"} ${Math.abs(pct(r.v, was))}% since the last check.`;
+  return { id: g.id, head: drops[0] ? "Biggest drop this week" : "Popular this week", name: `${g.name}, ${memText(g) || ""}`.replace(/, $/, ""), price: inr(r.v), note: `Lowest in-stock price, checked ${dd.getUTCDate()} ${MONTHS[dd.getUTCMonth()].slice(0, 3)} at GPUPrix.${move}`, launch: conv ? `Launch price $${g.msrp}, about ${inr(conv)} before GST` : "" };
+}
+function homeTracker() {
+  return TRACKED().map((g) => { const d = dealInfo(g), c = d.was != null ? pct(d.r.v, d.was) : null;
+    return { id: g.id, name: g.name, sub: `${memText(g) || ""}${d.r.note ? `. ${d.r.note}` : ""}`, v: d.r.v, price: inr(d.r.v), date: fmtDate(d.r.date), chg: c == null ? null : c, was: d.was != null ? inr(d.was) : null, vsL: d.vsL, lv: d.L ? inr(d.L.v) : null, basis: d.L ? d.L.basis : "", low: inr(d.low), k: d.k, t: d.t, oos: !!d.r.oos }; }).sort((a, b) => a.v - b.v);
 }
 function homeGame() {
   return [["1080p", 0], ["1440p", 349], ["4K", 749]].map(([k, min]) => { const g = inPool.filter((x) => x.msrp >= min).sort((a, b) => inRow(a).v - inRow(b).v)[0]; return g ? { k, id: g.id, name: g.name, price: inr(inRow(g).v), sub: `${memText(g) || ""}. ${useFor(g)[0].toUpperCase()}${useFor(g).slice(1)}.` } : null; }).filter(Boolean);
@@ -1263,7 +1321,7 @@ function indexHtml() {
   <meta property="og:image" content="${SITE}/og/default.png">
   <meta name="twitter:card" content="summary_large_image">
 ${SUF ? `  <script>window.GPU_ATLAS_LINK_SUFFIX=${JSON.stringify(SUF)};</script>\n` : ""}`;
-  const homeData = IN_NOW ? { checked: fmtDate(IN_NOW.checked), edition: IN_ED.label, tag: homeTag(), game: homeGame(), ai: homeAi(), picks: IN_PICKS.filter((x) => [60000, 100000, 125000, 200000].includes(x.max)).map((x) => ({ id: x.pick.id, label: x.label, name: x.pick.name, price: inr(inRow(x.pick).v), mem: `${memText(x.pick) || ""} · ${useFor(x.pick).split(",")[0]}` })) } : null;
+  const homeData = IN_NOW ? { checked: fmtDate(IN_NOW.checked), edition: IN_ED.label, tag: homeTag(), tracker: homeTracker(), summary: snapshotSummary(IN_NOW, IN_PREV), game: homeGame(), ai: homeAi(), picks: IN_PICKS.filter((x) => [60000, 100000, 125000, 200000].includes(x.max)).map((x) => ({ id: x.pick.id, label: x.label, name: x.pick.name, price: inr(inRow(x.pick).v), mem: `${memText(x.pick) || ""} · ${useFor(x.pick).split(",")[0]}` })) } : null;
   html = html.replace("</head>", head + (homeData ? `  <script>window.GPU_ATLAS_HOME=${JSON.stringify(homeData).replace(/</g, "\\u003c")};</script>\n` : "") + "</head>");
   html = html.replace(/(href|src)="assets\/([\w-]+\.(?:css|js))"/g, (m, a, f) => `${a}="assets/${f}?v=${ASSET_V}"`);
   html = html.replace(/<nav class="nav" aria-label="Main">[\s\S]*?<\/nav>/, `<nav class="nav" aria-label="Main">${NAV("", true).map(([l, h, k]) => `<a href="${h}"${k === "finder" ? ' class="cta"' : ""}${["database", "compare"].includes(k) ? ` data-route="${k}"` : ""}>${l}</a>`).join("")}</nav>`);

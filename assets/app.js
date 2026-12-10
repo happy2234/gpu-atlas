@@ -100,17 +100,26 @@
 
     app.innerHTML = `
       ${(() => { const H = window.GPU_ATLAS_HOME || {}; const T = H.tag;
-        const hero = `<div class="ha"><div class="ha-copy"><h1>What a graphics card really costs in India this week</h1>
-          <p class="lead">Shop prices checked by hand at Indian stores, dated and linked. Specs for ${LIST.length} graphics cards, laptop GPUs and AI chips, with a source for every number.</p>
+        const hero = `<div class="ha"><div class="ha-copy"><h1>Track graphics card prices in India</h1>
+          <p class="lead">The lowest new price for every popular GPU, checked every week, with a deal check that tells you if today\'s price is worth it. No ads, no affiliate links, and every price is dated and linked.</p>
           <form class="ha-search" id="heroSearch" role="search"><label class="sr-only" for="heroQ">Search a GPU</label><input id="heroQ" type="search" placeholder="Search a GPU, like RTX 5070" autocomplete="off"><button type="submit">Find price</button></form></div>
-          ${T ? `<div class="ha-tagwrap"><a class="price-tag" href="${page(T.id)}"><span class="pt-name">${esc(T.name)}</span><span class="pt-price">${esc(T.price)}</span><span class="pt-note">${esc(T.note)}</span>${T.launch ? `<span class="pt-launch">${esc(T.launch)}</span>` : ""}</a></div>` : ""}</div>`;
+          ${T ? `<div class="ha-tagwrap"><a class="price-tag" href="${page(T.id)}"><span class="pt-head">${esc(T.head || "")}</span><span class="pt-name">${esc(T.name)}</span><span class="pt-price">${esc(T.price)}</span><span class="pt-note">${esc(T.note)}</span>${T.launch ? `<span class="pt-launch">${esc(T.launch)}</span>` : ""}</a></div>` : ""}</div>`;
         const board = H.picks && H.picks.length ? `<section class="board" aria-labelledby="boardH"><h2 id="boardH">The price board</h2><p class="sub">${esc(H.edition || "")} edition. The best card at each budget, checked ${esc(H.checked)}. <a href="${SUF_DIR("best-gpu-india/")}">Every budget</a></p>
           <div class="board-row">${H.picks.map((x) => `<a class="bcard" href="${page(x.id)}"><span class="b-budget">${esc(x.label)}</span><b>${esc(x.name)}</b><span class="b-price">${esc(x.price)}</span><span class="sub">${esc(x.mem)}</span></a>`).join("")}</div></section>` : "";
         const rows = (list, href) => `<ul class="sp-rows">${list.map((x) => `<li><a href="${href(x)}"><span class="sp-k">${esc(x.k)}</span><span class="sp-name">${esc(x.name)}<span class="sp-sub">${esc(x.sub)}</span></span><span class="sp-price">${esc(x.price)}</span></a></li>`).join("")}</ul>`;
         const split = H.game && H.ai ? `<div class="split">
           <section class="sp-game" aria-labelledby="spG"><h2 id="spG">I play games</h2><p class="sp-lead">Pick your screen. This is the cheapest card for it at this month's prices.</p>${rows(H.game, (x) => page(x.id))}<a class="sp-btn" href="${SUF_DIR("gpu-finder/")}">Find my gaming card</a></section>
           <section class="sp-ai" aria-labelledby="spA"><h2 id="spA">I run AI models</h2><p class="sp-lead">Memory decides what runs. The cheapest card in India for each model, at 4-bit with short chats.</p>${rows(H.ai, (x) => SUF_DIR(`ai/${x.model}/`))}<a class="sp-btn" href="${SUF_DIR("ai-checker/")}">Check a model</a></section></div>` : "";
-        return hero + board + split; })()}
+        const icon = { low: "▼", good: "✓", ok: "•", high: "!", oos: "×", none: "–" };
+        const tr = H.tracker && H.tracker.length ? `<section class="trk" aria-labelledby="trkH"><div class="trk-head"><h2 id="trkH">Prices this week</h2><p class="sub">${esc(H.summary || "")}. Checked ${esc(H.checked)}. <a href="${SUF_DIR("price-drops/")}">Full tracker, history and alerts</a></p></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Prices this week (scrolls sideways on small screens)"><table class="data tracker"><thead><tr><th>Card</th><th>Lowest price now</th><th>Since last check</th><th>Vs launch price</th><th>Deal check</th><th><span class="sr-only">Watch</span></th></tr></thead><tbody>${H.tracker.map((x) => `<tr>
+            <td><a class="model-link" href="${page(x.id)}">${esc(x.name)}</a><div class="sub">${esc(x.sub)}</div></td>
+            <td class="num"><b>${esc(x.price)}</b><div class="sub">${esc(x.date)}</div></td>
+            <td class="num">${x.chg == null ? `<span class="dim">New</span>` : x.chg === 0 ? "No change" : `<span class="${x.chg < 0 ? "down" : "up"}">${x.chg < 0 ? "▼ −" : "▲ +"}${Math.abs(x.chg)}%</span><div class="sub">was ${esc(x.was)}</div>`}</td>
+            <td class="num">${x.vsL == null ? `<span class="dim">—</span>` : `${x.vsL > 0 ? "+" : ""}${x.vsL}%<div class="sub" title="${esc(x.basis)}">vs ${esc(x.lv)}</div>`}</td>
+            <td><span class="deal deal-${x.k}"><span aria-hidden="true">${icon[x.k]}</span> ${esc(x.t)}</span></td>
+            <td>${x.oos ? "" : `<button class="btn sm watch-btn" type="button" data-id="${esc(x.id)}" data-v="${x.v}" aria-pressed="false">Watch</button>`}</td></tr>`).join("")}</tbody></table></div></section>` : "";
+        return hero + tr + board + split; })()}
       <div class="recent"><h2>Recently launched</h2><div class="devs">${recent().map((g) => `<a class="dev" href="${page(g.id)}"><time>${esc(fmtDate(g.launch))}</time><p><strong>${esc(g.name)}.</strong> ${esc(blurb(g))}</p></a>`).join("")}</div></div>
       <h2 class="db-title">GPU database</h2>
       <div class="tabs" role="tablist">
@@ -141,6 +150,9 @@
       renderTable();
     }));
     app.querySelector("#q").addEventListener("input", (e) => { state.q = e.target.value; renderTable(); });
+    (function () { const K = "gpuatlas:watch", get = () => { try { return JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) { return {}; } }, put = (o) => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} };
+      const bs = app.querySelectorAll(".watch-btn"), show = () => { const o = get(); bs.forEach((b) => { const on = !!o[b.dataset.id]; b.setAttribute("aria-pressed", on); b.textContent = on ? "Watching" : "Watch"; }); };
+      bs.forEach((b) => b.addEventListener("click", () => { const o = get(); if (o[b.dataset.id]) delete o[b.dataset.id]; else o[b.dataset.id] = { v: +b.dataset.v, d: new Date().toISOString().slice(0, 10) }; put(o); show(); })); show(); })();
     const hs = app.querySelector("#heroSearch");
     if (hs) hs.addEventListener("submit", (e) => { e.preventDefault(); const v = app.querySelector("#heroQ").value.trim(); const q = app.querySelector("#q"); q.value = v; state.q = v; renderTable(); (app.querySelector(".db-title") || q).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); q.focus({ preventScroll: true }); });
     app.querySelector("#arch").addEventListener("change", (e) => { state.arch = e.target.value; renderTable(); });
