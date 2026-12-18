@@ -531,19 +531,54 @@ function vsPage(v) {
   if (a.specs.bw && b.specs.bw && a.specs.bw !== b.specs.bw) { const [m, n] = a.specs.bw > b.specs.bw ? [a, b] : [b, a]; facts.push(`${shortName(m.name)} has ${Math.round((m.specs.bw / n.specs.bw - 1) * 100)}% more memory bandwidth (${fmtBw(m.specs.bw)} vs ${fmtBw(n.specs.bw)}).`); }
   if (typeof a.specs.power === "number" && typeof b.specs.power === "number" && a.specs.power !== b.specs.power) { const [m, n] = a.specs.power > b.specs.power ? [a, b] : [b, a]; facts.push(`${shortName(m.name)} is rated for more power: ${m.specs.power} W against ${n.specs.power} W.`); }
   if (a.brand !== b.brand) facts.push(`Core counts are not comparable across brands (${coreLabel(a) || "cores"} vs ${coreLabel(b) || "cores"}), so use the independent reviews below for gaming and application performance.`);
+  // ---- "Which should you buy in India?" worked out from the tracker and specs, so every comparison says something of its own ----
+  const sh = (g) => shortName(g.name);
+  const live = (g) => { const r = inRow(g); return r && !r.oos ? r.v : null; };
+  const pa = live(a), pb = live(b), desk = (g) => g.seg === "desktop";
+  const perGB = (g, v) => memNum(g) && v ? inr(Math.round(v / memNum(g))) : null;
+  const verdict = [], faq = [];
+  if (pa && pb) {
+    const [c, e] = pa <= pb ? [a, b] : [b, a], pc = live(c), pe = live(e), gap = pe - pc, mc = memNum(c) || 0, me = memNum(e) || 0;
+    if (gap === 0) verdict.push(`Both cost ${inr(pc)} in India this week, so pick on features below.`);
+    else if (mc >= me) verdict.push(`<b>Better value in India: ${esc(sh(c))}.</b> It costs ${esc(inr(gap))} less (${Math.round(gap / pe * 100)}%) than the ${esc(sh(e))} and has ${mc > me ? `more graphics memory (${mc} GB vs ${me} GB)` : `the same ${mc} GB of graphics memory`}.`);
+    else verdict.push(`<b>Cheaper in India: ${esc(sh(c))}</b>, by ${esc(inr(gap))} (${Math.round(gap / pe * 100)}%). <b>More memory: ${esc(sh(e))}</b> (${me} GB vs ${mc} GB), which helps at higher resolutions, with ray tracing and for local AI models.`);
+    faq.push([`Which is cheaper in India, ${sh(a)} or ${sh(b)}?`, gap === 0 ? `Both cost ${inr(pc)} at their lowest in-stock price this week.` : `The ${sh(c)} is cheaper: ${inr(pc)} against ${inr(pe)} for the ${sh(e)}, a difference of ${inr(gap)}, at the lowest in-stock prices checked ${fmtDate(IN_NOW.checked)}.`]);
+  } else if (pa || pb) {
+    const [g, o] = pa ? [a, b] : [b, a];
+    verdict.push(`Only the <b>${esc(sh(g))}</b> is tracked in Indian shops this week, at ${esc(inr(live(g)))}. ${inRow(o) && inRow(o).oos ? `The ${esc(sh(o))} was out of stock at its lowest price.` : `We don't track the ${esc(sh(o))} in India yet.`}`);
+  }
+  const ma2 = memNum(a), mb2 = memNum(b);
+  const memWord = [a, b].some((g) => ["systems"].includes(g.seg)) ? "memory" : "graphics memory";
+  if (ma2 && mb2) faq.push([`Which has more ${memWord === "memory" ? "memory" : "VRAM"}, ${sh(a)} or ${sh(b)}?`, ma2 === mb2 ? `Both have ${ma2} GB of ${memWord}.` : `The ${sh(ma2 > mb2 ? a : b)} has ${Math.max(ma2, mb2)} GB, against ${Math.min(ma2, mb2)} GB on the ${sh(ma2 > mb2 ? b : a)}.`]);
+  if (desk(a) && desk(b) && psuFor(a) && psuFor(b)) faq.push([`What power supply do I need for the ${sh(a)} or ${sh(b)}?`, `For a typical gaming PC, about ${psuFor(a)} W for the ${sh(a)} (${a.specs.power} W card) and ${psuFor(b)} W for the ${sh(b)} (${b.specs.power} W card). Check the card maker's recommendation for your exact model.`]);
+  const anyIn = !!(inRow(a) || inRow(b));
+  const cardCol = (g) => { const v = live(g), d = inRow(g) ? dealInfo(g) : null, big = memNum(g) ? bigModel(memNum(g)) : null;
+    return `<div class="wb-col"><h3><a href="${link(g)}">${esc(g.name)}</a></h3><dl>
+      ${anyIn ? `<dt>Price in India</dt><dd>${v ? `<b>${esc(inr(v))}</b>` : inRow(g) && inRow(g).oos ? "Out of stock" : "Not tracked yet"}</dd>` : ""}
+      ${d ? `<dt>Deal check</dt><dd>${dealPill(d)}</dd>` : ""}
+      ${v && perGB(g, v) ? `<dt>Price per GB of memory</dt><dd>${esc(perGB(g, v))}</dd>` : ""}
+      ${desk(g) && g.msrp ? `<dt>Best for</dt><dd>${esc(useFor(g))}</dd>` : ""}
+      ${desk(g) && psuFor(g) ? `<dt>Power supply</dt><dd>${psuFor(g)} W or more</dd>` : ""}
+      ${big ? `<dt>Largest AI model (4-bit)</dt><dd>${esc(big)}</dd>` : ""}</dl></div>`; };
+  const buyBox = `<section class="section which-buy"><h2>${anyIn ? "Which should you buy in India?" : "At a glance"}</h2>${verdict.length ? `<p class="wb-verdict">${verdict.join(" ")}</p>` : ""}
+    <div class="wb-grid">${cardCol(a)}${cardCol(b)}</div>${anyIn ? `<p class="sub">Prices are this week's lowest in-stock new-card prices in India (${esc(fmtDate(IN_NOW.checked))}). See the <a href="${dir(p + "price-drops/")}">price tracker</a> for history, or <a href="${dir(p + "ai-checker/")}">check an AI model</a>.</p>` : `<p class="sub"><a href="${dir(p + "ai-checker/")}">Check which AI models fit</a> in each one's memory.</p>`}</section>`;
+  const faqHtml = faq.length ? `<section class="section faq"><h2>Questions</h2>${faq.map(([q, an]) => `<details><summary>${esc(q)}</summary><p>${esc(an)}</p></details>`).join("")}</section>` : "";
   const rev = (g) => (g.reviews || []).map((r) => `<li class="src"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.outlet)}: ${esc(shortName(g.name))} review</a></li>`).join("");
   const more = VS.filter((x) => x !== v && (x.a === a || x.b === a || x.a === b || x.b === b)).slice(0, 8);
-  const title = `${vsName(v)}: specs and price compared`;
+  const title = inRow(a) || inRow(b) ? `${vsName(v)}: price in India, specs and which to buy` : `${vsName(v)}: specs and price compared`;
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "compare/")}">Comparisons</a></nav>
     <div class="page-head"><p class="eyebrow">Head-to-head</p><h1>${esc(a.name)} vs ${esc(b.name)}</h1><div class="meta"><span>Updated ${esc(D.updated)}</span><span>Specifications from official sources</span></div></div>
+    ${buyBox}
     <div class="section"><h2>Key differences</h2><ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>
     <div class="section"><h2>Specifications</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th><span class="sr-only">Spec</span></th><th><a href="${link(a)}">${esc(a.name)}</a></th><th><a href="${link(b)}">${esc(b.name)}</a></th></tr></thead><tbody>${rows}</tbody></table></div><p class="sub" style="margin-top:8px">Values in bold differ between the two. A dash means the spec does not apply to that brand.</p></div>
     ${priceRows ? `<div class="section"><h2>Prices</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th><span class="sr-only">Price</span></th><th>${esc(shortName(a.name))}</th><th>${esc(shortName(b.name))}</th></tr></thead><tbody>${priceRows}</tbody></table></div></div>` : ""}
+    ${faqHtml}
     ${rev(a) || rev(b) ? `<div class="section"><h2>Independent reviews</h2><ul class="plain">${rev(a)}${rev(b)}</ul></div>` : ""}
     <div class="section"><p>Not sure which to pick? Try the <a href="${dir(p + "gpu-finder/")}">GPU finder</a>. Full spec sheets: <a href="${link(a)}">${esc(a.name)}</a> · <a href="${link(b)}">${esc(b.name)}</a>.</p>
     ${more.length ? `<p class="sub">More comparisons: ${more.map((x) => `<a href="${dir(p + "compare/" + x.slug + "/")}">${esc(vsName(x))}</a>`).join(" · ")}</p>` : ""}</div>`;
-  return layout({ title: `${title} — GPU Atlas`, desc: `${a.name} vs ${b.name}: side-by-side specifications, memory, bandwidth, power and official launch prices by country, with links to independent reviews.`, canonical, depth, body, og: null, active: "compare",
+  return layout({ title: `${title} — GPU Atlas`, desc: `${a.name} vs ${b.name}: ${inRow(a) || inRow(b) ? "which to buy in India at this week's prices, " : ""}side-by-side specifications, memory, bandwidth, power and launch prices, with links to independent reviews.`, canonical, depth, body, og: null, active: "compare",
     jsonld: [{ "@context": "https://schema.org", "@type": "WebPage", name: title, dateModified: BUILD_DATE, url: canonical },
+      ...(faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, an]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: an } })) }] : []),
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "GPU database", item: `${SITE}/` }, { "@type": "ListItem", position: 2, name: "Comparisons", item: `${SITE}/compare/` }, { "@type": "ListItem", position: 3, name: vsName(v), item: canonical }] }] });
 }
 function vsIndex() {
