@@ -874,12 +874,7 @@ h2 { letter-spacing: -.015em; }
 .dev, .task, .vs-card, .panel, .ai-form, .ai-need, .ai-verdict, .ai-list, .rank, .pick, .deal-box, .alerts .alert-ways > div { border-radius: 18px; }
 .chips-list a, .rank-toc a, .buy-links a { border-radius: 999px; }
 
-/* ---------- Buy in India or abroad? ---------- */
-.abroad-hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px 48px; align-items: end; padding: 28px 0 8px; }
-.abroad-hero h1 { font-size: clamp(28px, 4vw, 46px); margin: 0; max-width: 16ch; }
-.abroad-hero .lead { margin: 16px 0 0; max-width: 60ch; font-size: 17px; color: var(--text-2); }
-.abroad-rule { margin: 0; padding: 18px 20px; border-radius: 22px; border: 3px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--foil) border-box; font-size: 14.5px; line-height: 1.5; }
-.abroad-rule b { display: block; font-family: var(--display); font-size: 30px; letter-spacing: -.03em; line-height: 1.15; }
+/* ---------- India vs world (card picker and bars) ---------- */
 .ab-calc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 16px; margin-top: 24px; padding: 20px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); }
 .ab-calc label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
 .ab-calc label.wide { grid-column: 1 / -1; }
@@ -907,7 +902,7 @@ h2 { letter-spacing: -.015em; }
 .ab-v { text-align: right; white-space: nowrap; }
 .ab-v b { display: block; font-size: 17px; }
 .ab-v .down, .ab-v .up { font-size: 13px; font-weight: 600; }
-@media (max-width: 900px) { .abroad-hero { grid-template-columns: 1fr; } .abroad-rule { max-width: 420px; } .ab-calc { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 900px) { .ab-calc { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .ab-calc { grid-template-columns: 1fr; } .ab-list li { grid-template-columns: minmax(0, 1fr) auto; } .ab-bar { grid-column: 1 / -1; grid-row: 2; } }
 
 /* ---------- Sliding switches: theme toggle and on/off options ---------- */

@@ -101,7 +101,7 @@ function hasOg(id) { return fs.existsSync(path.join(OUT, "og", `${id}.png`)); }
 
 
 // ---------- shared navigation and footer (static pages and the app shell use the same) ----------
-const NAV = (p, app = false) => [["Price tracker", dir(`${p}price-drops/`), "prices"], ["Buy abroad?", dir(`${p}buy-abroad/`), "abroad"], ["News", dir(`${p}news/`), "news"], ["Database", app ? "#database" : dir(p) || "./", "database"], ["GPU finder", dir(`${p}gpu-finder/`), "finder"], ["AI checker", dir(`${p}ai-checker/`), "ai"], ["Compare", app ? "#compare" : `${dir(p)}#compare`, "compare"], ["Guides", dir(`${p}guides/`), "guides"]];
+const NAV = (p, app = false) => [["Price tracker", dir(`${p}price-drops/`), "prices"], ["India vs world", dir(`${p}india-vs-world/`), "world"], ["News", dir(`${p}news/`), "news"], ["Database", app ? "#database" : dir(p) || "./", "database"], ["GPU finder", dir(`${p}gpu-finder/`), "finder"], ["AI checker", dir(`${p}ai-checker/`), "ai"], ["Compare", app ? "#compare" : `${dir(p)}#compare`, "compare"], ["Guides", dir(`${p}guides/`), "guides"]];
 function footerHtml(p, app = false) {
   const L = (href, text) => `<a href="${href}">${text}</a>`;
   const g = (sl) => dir(`${p}guides/${sl}/`);
@@ -111,7 +111,7 @@ function footerHtml(p, app = false) {
         <p>Independent GPU reference: specifications with a source for every number, prices by country, and tools that help you choose.</p></div>
       <div class="f-col"><h2>Explore</h2>${L(app ? "#database" : dir(p) || "./", "GPU database")}${L(dir(`${p}gpu-finder/`), "GPU finder")}${L(app ? "#compare" : `${dir(p)}#compare`, "Compare tool")}${L(dir(`${p}compare/`), "Head-to-heads")}${L(dir(`${p}ai-checker/`), "AI model checker")}${L(dir(`${p}architectures/`), "Architectures")}${L(dir(`${p}glossary/`), "Glossary")}</div>
       <div class="f-col"><h2>Brands</h2>${BRANDS.map((b) => L(dir(`${p}brands/${brandSlug(b)}/`), b)).join("")}</div>
-      <div class="f-col"><h2>Guides</h2>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}best-gpu-under/`), "Quick answers: budget & AI")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(dir(`${p}gpu-price-ranking/`), "GPU price rankings")}${L(dir(`${p}gpu-prices-by-country/`), "GPU prices by country")}${L(dir(`${p}buy-abroad/`), "Buy in India or abroad?")}${L(dir(`${p}news/`), "GPU news")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
+      <div class="f-col"><h2>Guides</h2>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}best-gpu-under/`), "Quick answers: budget & AI")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(dir(`${p}gpu-price-ranking/`), "GPU price rankings")}${L(dir(`${p}gpu-prices-by-country/`), "GPU prices by country")}${L(dir(`${p}india-vs-world/`), "GPU prices: India vs world")}${L(dir(`${p}news/`), "GPU news")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
       <div class="f-col"><h2>GPU Atlas</h2>${L(dir(`${p}about/`), "About")}${L(`mailto:${D.CONTACT}`, "Contact")}${L(dir(`${p}privacy/`), "Privacy")}${L(dir(`${p}terms/`), "Terms")}</div>
     </div>
     <div class="container footer-base"><span>© ${BUILD_DATE.slice(0, 4)} GPU Atlas · Data updated ${esc(D.updated)}</span><span id="gcViews" class="gc-views" hidden></span><span>Not affiliated with NVIDIA, AMD, Intel or Apple. Product names are trademarks of their owners.</span></div>${D.GOATCOUNTER ? `
@@ -913,7 +913,7 @@ function priceDropsPage() {
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Database</a> / <a href="${dir(p + "guides/")}">Guides</a></nav>
     <div class="page-head"><h1>GPU price tracker for India</h1>
       <p class="lead">The lowest new price for every popular graphics card in Indian shops, checked every week. Each card gets a deal check: is today's price the lowest we've seen, and how far is it above launch price?</p>
-      <div class="meta"><span id="${snapId(IN_NOW)}">Last checked ${esc(fmtDate(IN_NOW.checked))}</span><span>${esc(snapshotSummary(IN_NOW, IN_PREV))}</span><a href="${dir(p + "best-gpu-india/")}">Best GPU for each budget</a><a href="${dir(p + "buy-abroad/")}">Cheaper abroad?</a><a href="${dir(p + "gpu-price-ranking/")}">Price rankings</a></div></div>
+      <div class="meta"><span id="${snapId(IN_NOW)}">Last checked ${esc(fmtDate(IN_NOW.checked))}</span><span>${esc(snapshotSummary(IN_NOW, IN_PREV))}</span><a href="${dir(p + "best-gpu-india/")}">Best GPU for each budget</a><a href="${dir(p + "india-vs-world/")}">India vs world</a><a href="${dir(p + "gpu-price-ranking/")}">Price rankings</a></div></div>
     <div class="section"><h2>Prices now</h2>${trackerTable(p, "Price tracker")}
       <p class="sub" style="margin-top:8px">Prices are the lowest new-card listing found by ${IN_BY_HTML}, including GST, on the date shown. Used, refurbished and imported listings are left out. Prices change daily; check the shop before you buy.</p>
       <details class="how"><summary>How the deal check works</summary><ul class="facts">
@@ -1102,73 +1102,54 @@ function countryPage() {
       <li><b>Same tracker everywhere.</b> Each price is the lowest new-card listing in that country on GPUPrix on ${esc(fmtDate(C.checked))} (India: the monthly India tracker, same source). Cards out of stock at their lowest price are left out.</li>
       <li><b>Official exchange rates.</b> Converted with the European Central Bank's euro reference rates for ${esc(fmtDate(C.fx.date))}. Your bank or card will charge a slightly different rate.</li>
       <li><b>The index</b> averages each card's price as a share of its US price, over the cards available in that country.</li>
-      <li><b>Not included:</b> import duties for buying abroad, shipping, warranty differences (many makers only honour warranty in the country of purchase), and sales tax in the US and Canada.</li>
+      <li><b>Not included:</b> shipping, warranty differences (many makers only honour warranty in the country of purchase), and sales tax in the US and Canada.</li>
       <li><b>Sources:</b></li></ul><ul class="plain">${srcs}<li>Exchange rates: <a href="${esc(D.SOURCES[C.fx.src].u)}" target="_blank" rel="noopener">European Central Bank</a></li></ul></div>
     ${RANK_JS}`;
   return layout({ title: `GPU prices by country: where graphics cards are cheapest (${fmtDate(C.checked)}) — GPU Atlas`, desc: `RTX 5060, 5070, 5070 Ti, 5080 and RX 9070 XT prices compared across ${rows.map((r) => r.name).join(", ")}, in US dollars at ECB exchange rates, with and without tax.`, canonical: `${SITE}/gpu-prices-by-country/`, depth, body, og: hasOg("gpu-prices-by-country") ? "gpu-prices-by-country" : null, active: "prices" });
 }
-// ---------- Buy in India or abroad? Landed cost of a card carried home in baggage ----------
-// One calculation, used for the static table (default settings) and by the live calculator in the browser.
-const LANDED_SRC = `function landed(o){var paid=o.local*(1+(o.addTax||0));var refund=o.refund?paid-paid/(1+o.vat):0;var goods=(paid-refund)*o.toINR;var left=Math.max(0,o.allowance-(o.used||0));var duty=Math.max(0,goods-left)*o.rate;var fee=goods*(o.fee||0);return{goods:Math.round(goods),refund:Math.round(refund*o.toINR),duty:Math.round(duty),fee:Math.round(fee),total:Math.round(goods+duty+fee)};}`;
-const landed = new Function(`${LANDED_SRC}; return landed;`)();
-function abroadData() {
-  const C = D.COUNTRY_PRICES, K = D.CUSTOMS; if (!C || !K) return null;
-  const fx = C.fx.perEUR, toINR = (cur) => fx.INR / fx[cur];
-  const countries = C.countries.filter((c) => c.cc !== "IN").map((c) => ({ cc: c.cc, name: c.name, cur: c.cur, locale: c.locale, vat: C.vat[c.cc] || 0, toINR: toINR(c.cur), refund: !!(K.refund[c.cc] && K.refund[c.cc].ok), addsTax: c.cc === "US" || c.cc === "CA", taxNote: c.taxNote }));
-  const cards = Object.keys(C.prices).map((id) => BY_ID[id]).filter((g) => g && inRow(g) && !inRow(g).oos).map((g) => ({ id: g.id, name: g.name, mem: memText(g) || "", in: inRow(g).v, inDate: inRow(g).date, local: C.prices[g.id] }));
-  return { C, K, countries, cards };
+// ---------- India vs world: the same card's shop price in each country, in rupees ----------
+function worldData() {
+  const C = D.COUNTRY_PRICES; if (!C) return null;
+  const fx = C.fx.perEUR;
+  const countries = C.countries.filter((c) => c.cc !== "IN").map((c) => ({ cc: c.cc, name: c.name, cur: c.cur, locale: c.locale, toINR: fx.INR / fx[c.cur], preTax: c.cc === "US" || c.cc === "CA" }));
+  const cards = Object.keys(C.prices).map((id) => BY_ID[id]).filter((g) => g && inRow(g) && !inRow(g).oos).map((g) => ({ id: g.id, name: g.name, mem: memText(g) || "", in: inRow(g).v, local: C.prices[g.id] }));
+  return { C, countries, cards };
 }
-function abroadPage() {
-  const X = abroadData(); if (!X || !X.cards.length) return null;
-  const { C, K, countries, cards } = X, depth = 1, p = up(depth);
+function worldPage() {
+  const X = worldData(); if (!X || !X.cards.length) return null;
+  const { C, countries, cards } = X, depth = 1, p = up(depth);
   const link = (id) => `${p}gpu/${id}/${SUF}`;
-  const fmtLocal = (v, c) => new Intl.NumberFormat(c.locale, { style: "currency", currency: c.cur, maximumFractionDigits: 0 }).format(v);
-  const srcA = (k) => D.SOURCES[k] ? `<a href="${esc(D.SOURCES[k].u)}" target="_blank" rel="noopener">${esc(D.SOURCES[k].t.split(" — ")[0])}</a>` : "";
-  const calc = (card, c) => card.local[c.cc] == null ? null : landed({ local: card.local[c.cc], vat: c.vat, refund: false, toINR: c.toINR, allowance: K.allowance, used: 0, rate: K.rate, fee: 0, addTax: 0 });
-  // Static answer per card at default settings (no refund, no card fee, full allowance, 38.5%).
-  const best = cards.map((card) => { const opts = countries.map((c) => ({ c, r: calc(card, c) })).filter((x) => x.r).sort((a, b) => a.r.total - b.r.total); return { card, opts, top: opts[0] }; });
-  const pctTxt = (a, b) => `${Math.abs(Math.round((a - b) / b * 100))}%`;
-  const theName = (c) => `${["US", "GB"].includes(c.cc) ? "the " : ""}${c.name}`;
-  const verdict = (b) => b.top.r.total < b.card.in ? `Save ${inr(b.card.in - b.top.r.total)} (${pctTxt(b.top.r.total, b.card.in)}) buying in ${theName(b.top.c)}` : `India is cheapest: the best abroad option, ${theName(b.top.c)}, costs ${inr(b.top.r.total - b.card.in)} more`;
-  const staticRows = best.map((b) => `<tr><td><a class="model-link" href="${link(b.card.id)}">${esc(b.card.name)}</a><div class="sub">${esc(b.card.mem)}</div></td><td class="num"><b>${esc(inr(b.card.in))}</b></td><td class="num"><b>${esc(inr(b.top.r.total))}</b><div class="sub">${esc(b.top.c.name)}${b.top.r.duty ? `, incl. ${esc(inr(b.top.r.duty))} duty` : ", no duty"}</div></td><td>${b.top.r.total < b.card.in ? `<span class="deal deal-low"><span aria-hidden="true">▼</span> ${esc(verdict(b))}</span>` : `<span class="deal deal-none">${esc(verdict(b))}</span>`}</td></tr>`).join("");
-  const payload = { cards, countries: countries.map(({ taxNote, ...c }) => c), allowance: K.allowance, rate: K.rate, altRate: K.altRate };
+  const rs = (v) => inr(Math.round(v));
+  const head = `<tr><th>Card</th><th>India</th>${countries.map((c) => `<th>${esc(c.name)}${c.preTax ? "*" : ""}</th>`).join("")}</tr>`;
+  const rows = cards.map((card) => { const vals = countries.map((c) => card.local[c.cc] == null ? null : card.local[c.cc] * c.toINR);
+    return `<tr><td><a class="model-link" href="${link(card.id)}">${esc(card.name)}</a><div class="sub">${esc(card.mem)}</div></td><td class="num"><b>${esc(inr(card.in))}</b></td>${vals.map((v) => v == null ? `<td class="num dim">—</td>` : `<td class="num">${esc(rs(v))}<div class="sub">${v < card.in ? "−" : "+"}${Math.abs(Math.round((v - card.in) / card.in * 100))}% vs India</div></td>`).join("")}</tr>`; }).join("");
+  const payload = { cards, countries };
   const cardOpts = cards.map((c) => `<option value="${esc(c.id)}"${c.id === "rtx-5070" ? " selected" : ""}>${esc(c.name)} (${esc(c.mem)})</option>`).join("");
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Home</a> / <a href="${dir(p + "price-drops/")}">Price tracker</a></nav>
-    <div class="abroad-hero"><div><h1>Buy it here, or carry it home?</h1>
-      <p class="lead">Going abroad? See what a graphics card really costs once it lands in India: the shop price in ₹, any tourist tax refund, and the customs duty on anything above your ₹75,000 duty-free allowance.</p></div>
-      <p class="abroad-rule"><b>₹75,000</b> duty-free for each Indian resident since ${esc(fmtDate(K.since))}. Above that, ${Math.round(K.rate * 1000) / 10}% duty on the extra.</p></div>
-    <form class="ab-calc" id="abCalc" onsubmit="return false">
-      <label class="wide">Graphics card<select id="abCard">${cardOpts}</select></label>
-      <label>Duty-free allowance already used on this trip<span class="money-in"><span>₹</span><input id="abUsed" type="number" min="0" step="1000" inputmode="numeric" value="0"></span></label>
-      <label>Bank or card fee on foreign spending<span class="money-in"><input id="abFee" type="number" min="0" max="10" step="0.5" inputmode="decimal" value="0"><span>%</span></span></label>
-      <label>US or Canada sales tax<span class="money-in"><input id="abTax" type="number" min="0" max="15" step="0.5" inputmode="decimal" value="0"><span>%</span></span></label>
-      <label>Duty rate<select id="abRate"><option value="${K.rate}">${Math.round(K.rate * 1000) / 10}% (duty plus surcharge)</option><option value="${K.altRate}">${Math.round(K.altRate * 1000) / 10}% (without surcharge)</option></select></label>
-      <label class="check wide"><input id="abRefund" type="checkbox"> Count the tourist tax refund in Germany, Japan and Australia (refund firms keep a fee, so you'll get a bit less)</label>
-    </form>
-    <div class="ab-out" id="abOut" aria-live="polite"></div>
-    <section class="section"><h2>Every tracked card at a glance</h2><p class="sub">Default settings: full allowance, no refund, no card fee, US and Canada prices before sales tax. India prices are this week's lowest in-stock prices from the <a href="${dir(p + "price-drops/")}">price tracker</a>.</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="India vs abroad (scrolls sideways on small screens)"><table class="data tracker"><thead><tr><th>Card</th><th>India now</th><th>Cheapest landed abroad</th><th>Verdict</th></tr></thead><tbody>${staticRows}</tbody></table></div></section>
+    <div class="page-head"><h1>GPU prices: India vs the world</h1>
+      <p class="lead">How the price of the same graphics card in Indian shops compares with shops in the US, UK, Germany, Japan, Australia and Canada, all in rupees.</p>
+      <div class="meta"><span>India prices checked ${esc(fmtDate(IN_NOW.checked))}</span><span>Other countries checked ${esc(fmtDate(C.checked))}</span><a href="${dir(p + "gpu-prices-by-country/")}">Price index by country</a></div></div>
+    <form class="ab-calc wv-pick" id="wvForm" onsubmit="return false"><label class="wide">Graphics card<select id="wvCard">${cardOpts}</select></label></form>
+    <div class="ab-out" id="wvOut" aria-live="polite"></div>
+    <section class="section"><h2>Every tracked card</h2><p class="sub">Shop prices converted to rupees. * US and Canadian prices are before sales tax, which is added at checkout; other countries include VAT or GST.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="India vs world prices (scrolls sideways on small screens)"><table class="data country-table">${`<thead>${head}</thead>`}<tbody>${rows}</tbody></table></div></section>
     <div class="section finder-method"><h2>How this is worked out</h2><ul class="facts">
-      <li><b>Shop prices</b> are the lowest new-card listing in each country on GPUPrix on ${esc(fmtDate(C.checked))}, converted at the European Central Bank's rates for ${esc(fmtDate(C.fx.date))}. Your bank's rate will differ a little; add its markup as the card fee.</li>
-      <li><b>Duty-free allowance:</b> under the Baggage Rules, 2026, an Indian resident can bring in goods worth up to ₹75,000 duty-free. It can't be shared or pooled with family members, and the separate one-laptop exemption covers laptops, not graphics cards (${srcA("pib-bag26")}, ${srcA("ref-bag26")}).</li>
-      <li><b>Duty</b> is charged only on the value above your allowance. CBIC gives the baggage rate as 38.5% (35% customs duty plus a 10% surcharge on it) (${srcA("cbic-pax")}). One reference lists the surcharge as nil for baggage, which would make it 35%, so you can switch rates above. Declare dutiable goods at the red channel and keep the invoice.</li>
-      <li><b>Tourist tax refunds:</b> available in Germany (${srcA("zoll-tf")}), Japan (claimed at departure since 1 Nov 2026, ${srcA("jp-tf")}) and Australia (${srcA("ato-trs")}). Not available on goods in the UK (${srcA("vl-vat")}), in most of the US (${srcA("sti-us")}) or in Canada (${srcA("ca-2007")}).</li>
-      <li><b>Not included:</b> warranty. Many card makers only honour warranty in the country of purchase, so check before you buy abroad. Also left out: the GST you would have paid in India is not refunded, and the rules can change, so check the latest at the airport.</li>
-      <li>Customs rules checked ${esc(fmtDate(K.checked))}. This is a calculator, not legal advice.</li></ul></div>
-    <script>(function(){var P=${JSON.stringify(payload).replace(/</g, "\\u003c")};${LANDED_SRC}
-      var the=function(c){return(c.cc==="US"||c.cc==="GB"?"the ":"")+c.name},$=function(i){return document.getElementById(i)},f=function(v){return"\\u20b9"+Math.round(v).toLocaleString("en-IN")},lf=function(v,c){try{return new Intl.NumberFormat(c.locale,{style:"currency",currency:c.cur,maximumFractionDigits:0}).format(v)}catch(e){return v}};
-      function run(){var card=P.cards.find(function(x){return x.id===$("abCard").value})||P.cards[0];var o={allowance:P.allowance,used:+$("abUsed").value||0,rate:+$("abRate").value,fee:(+$("abFee").value||0)/100,refundOn:$("abRefund").checked,tax:(+$("abTax").value||0)/100};
-        var rows=P.countries.filter(function(c){return card.local[c.cc]!=null}).map(function(c){var r=landed({local:card.local[c.cc],vat:c.vat,refund:o.refundOn&&c.refund,toINR:c.toINR,allowance:o.allowance,used:o.used,rate:o.rate,fee:o.fee,addTax:c.addsTax?o.tax:0});return{c:c,r:r,local:card.local[c.cc]}}).sort(function(a,b){return a.r.total-b.r.total});
-        var top=rows[0],save=card.in-top.r.total,max=Math.max(card.in,rows[rows.length-1].r.total);
-        var head=save>0?'<p class="ab-verdict good"><b>Buy it in '+the(top.c)+'</b> and save '+f(save)+' ('+Math.round(save/card.in*100)+'%) on the '+card.name+'.'+(top.c.addsTax&&!o.tax?' That\\u2019s before '+(top.c.cc==="US"?"US state":"Canadian")+' sales tax, so add your rate above.':'')+'</p>':'<p class="ab-verdict"><b>Buy it in India.</b> The cheapest option abroad, '+the(top.c)+', still costs '+f(-save)+' more once it lands.</p>';
+      <li><b>India:</b> this week's lowest in-stock price from the <a href="${dir(p + "price-drops/")}">India price tracker</a>.</li>
+      <li><b>Other countries:</b> the lowest new-card listing in each country on GPUPrix on ${esc(fmtDate(C.checked))}, converted to rupees at the European Central Bank's reference rates for ${esc(fmtDate(C.fx.date))}.</li>
+      <li><b>Taxes:</b> shop prices include each country's VAT or GST (India 18% GST), except the US and Canada, where sales tax is added at checkout.</li></ul></div>
+    <script>(function(){var P=${JSON.stringify(payload).replace(/</g, "\\u003c")};
+      var $=function(i){return document.getElementById(i)},f=function(v){return"\u20b9"+Math.round(v).toLocaleString("en-IN")},lf=function(v,c){try{return new Intl.NumberFormat(c.locale,{style:"currency",currency:c.cur,maximumFractionDigits:0}).format(v)}catch(e){return v}};
+      function run(){var card=P.cards.find(function(x){return x.id===$("wvCard").value})||P.cards[0];
+        var rows=P.countries.filter(function(c){return card.local[c.cc]!=null}).map(function(c){return{c:c,local:card.local[c.cc],v:card.local[c.cc]*c.toINR}}).sort(function(a,b){return a.v-b.v});
+        var max=Math.max.apply(null,[card.in].concat(rows.map(function(x){return x.v})));
         var bar=function(v,cls){return'<span class="ab-bar '+cls+'"><i style="width:'+Math.max(4,Math.round(v/max*100))+'%"></i></span>'};
-        var list='<ol class="ab-list"><li class="ab-in"><span class="ab-c"><b>India</b><span class="sub">This week\\u2019s lowest in-stock price</span></span>'+bar(card.in,"in")+'<span class="ab-v"><b>'+f(card.in)+'</b></span></li>'+rows.map(function(x){var parts=[lf(x.local,x.c)+(x.c.addsTax&&o.tax?" + "+Math.round(o.tax*1000)/10+"% sales tax":"")+" = "+f(x.r.goods+x.r.refund)];if(x.r.refund)parts.push("refund \\u2212"+f(x.r.refund));parts.push(x.r.duty?"duty "+f(x.r.duty):"no duty");if(x.r.fee)parts.push("card fee "+f(x.r.fee));var d=x.r.total-card.in;
-          return'<li'+(x===top&&save>0?' class="ab-best"':'')+'><span class="ab-c"><b>'+x.c.name+'</b><span class="sub">'+parts.join(", ")+'</span></span>'+bar(x.r.total,d<0?"lo":"hi")+'<span class="ab-v"><b>'+f(x.r.total)+'</b><span class="'+(d<0?"down":"up")+'">'+(d<0?"\\u2212":"+")+f(Math.abs(d))+'</span></span></li>'}).join("")+'</ol>';
-        $("abOut").innerHTML=head+list;}
-      ["abCard","abUsed","abFee","abTax","abRate","abRefund"].forEach(function(i){$(i).addEventListener("input",run);$(i).addEventListener("change",run)});run();})();</script>`;
-  return layout({ title: `Buy a GPU in India or abroad? Landed cost with customs duty (${fmtDate(K.checked)}) — GPU Atlas`, desc: `RTX 5060, 5070, 5070 Ti, 5080 and RX 9070 XT: the price in the US, UK, Germany, Japan, Australia and Canada in rupees, with the ₹75,000 duty-free allowance, 38.5% baggage duty and tourist tax refunds, against this week's Indian price.`, canonical: `${SITE}/buy-abroad/`, depth, body, og: hasOg("gpu-prices-by-country") ? "gpu-prices-by-country" : null, active: "abroad" });
+        $("wvOut").innerHTML='<ol class="ab-list"><li class="ab-in"><span class="ab-c"><b>India</b><span class="sub">Lowest in-stock price this week</span></span>'+bar(card.in,"in")+'<span class="ab-v"><b>'+f(card.in)+'</b></span></li>'+rows.map(function(x){var d=x.v-card.in;
+          return'<li><span class="ab-c"><b>'+x.c.name+'</b><span class="sub">'+lf(x.local,x.c)+(x.c.preTax?", before sales tax":"")+'</span></span>'+bar(x.v,d<0?"lo":"hi")+'<span class="ab-v"><b>'+f(x.v)+'</b><span class="sub">'+(d<0?"\u2212":"+")+Math.abs(Math.round(d/card.in*100))+'% vs India</span></span></li>'}).join("")+'</ol>';}
+      $("wvCard").addEventListener("change",run);run();})();</script>`;
+  return layout({ title: `GPU prices in India vs the US, UK, Japan and more, in rupees (${fmtDate(IN_NOW.checked)}) — GPU Atlas`, desc: `RTX 5060, 5070, 5070 Ti, 5080 and RX 9070 XT: this week's Indian price next to the same card's price in the US, UK, Germany, Japan, Australia and Canada, converted to rupees.`, canonical: `${SITE}/india-vs-world/`, depth, body, og: hasOg("gpu-prices-by-country") ? "gpu-prices-by-country" : null, active: "world" });
 }
-
+// The old /buy-abroad/ address forwards here.
+const movedPage = (to) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved — GPU Atlas</title><link rel="canonical" href="${to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"></head><body><p>This page moved to <a href="${to}">${to}</a>.</p></body></html>`;
 // ---------- GPU news: Markdown posts in content/news/*.md ----------
 // Front matter: title, date (YYYY-MM-DD), summary, author (optional, defaults to D.AUTHOR), and "source:" lines as "Title | https://url".
 const NEWS_DIR = path.join(ROOT, "content", "news"), NEWS_URL = `${SITE}/news/`;
@@ -1702,7 +1683,7 @@ write("laptop-gpus/index.html", laptopPage());
 write("ai-checker/index.html", aiCheckerPage());
 if (IN_NOW) write("gpu-price-ranking/index.html", rankingPage());
 if (D.COUNTRY_PRICES) write("gpu-prices-by-country/index.html", countryPage());
-{ const ab = abroadPage(); if (ab) write("buy-abroad/index.html", ab); }
+{ const wv = worldPage(); if (wv) { write("india-vs-world/index.html", wv); write("buy-abroad/index.html", movedPage(`${SITE}/india-vs-world/`)); } }
 if (NEWS.length) { write("news/index.html", newsIndex()); write("news/feed.xml", newsFeed()); for (const n of NEWS) write(`news/${n.slug}/index.html`, newsPage(n)); }
 if (IN_NOW) { write("best-gpu-under/index.html", searchHubPage()); for (const b of BUDGET_PAGES) write(`best-gpu-under/${b.slug}/index.html`, budgetPage(b)); for (const m of AI_MODELS) write(`ai/${m[0]}/index.html`, aiModelPage(m)); write("best-gpu-india/index.html", bestIndiaPage()); write("price-drops/index.html", priceDropsPage()); write("price-drops/feed.xml", priceFeed()); }
 write("architectures/index.html", archIndex());
@@ -1726,7 +1707,7 @@ const urls = [
   { loc: `${SITE}/ai-checker/`, lastmod: BUILD_DATE, pr: "0.9" },
   { loc: `${SITE}/gpu-price-ranking/`, lastmod: BUILD_DATE, pr: "0.9" },
   ...(D.COUNTRY_PRICES ? [{ loc: `${SITE}/gpu-prices-by-country/`, lastmod: D.COUNTRY_PRICES.checked, pr: "0.8" }] : []),
-  ...(D.COUNTRY_PRICES && D.CUSTOMS ? [{ loc: `${SITE}/buy-abroad/`, lastmod: D.CUSTOMS.checked, pr: "0.8" }] : []),
+  ...(D.COUNTRY_PRICES && IN_NOW ? [{ loc: `${SITE}/india-vs-world/`, lastmod: IN_NOW.checked, pr: "0.8" }] : []),
   ...(NEWS.length ? [{ loc: NEWS_URL, lastmod: NEWS[0].date, pr: "0.7" }, ...NEWS.map((n) => ({ loc: `${NEWS_URL}${n.slug}/`, lastmod: n.date, pr: "0.6" }))] : []),
   ...(IN_NOW ? [{ loc: `${SITE}/best-gpu-under/`, lastmod: IN_NOW.checked, pr: "0.8" }, ...BUDGET_PAGES.map((b) => ({ loc: BUDGET_URL(b), lastmod: IN_NOW.checked, pr: "0.9" })), ...AI_MODELS.map((m) => ({ loc: AI_URL(m[0]), lastmod: IN_NOW.checked, pr: "0.8" })), { loc: BEST_URL, lastmod: IN_NOW.checked, pr: "0.9" }, { loc: DROPS_URL, lastmod: IN_NOW.checked, pr: "0.8" }] : []),
   { loc: `${SITE}/compare/`, lastmod: BUILD_DATE, pr: "0.7" },

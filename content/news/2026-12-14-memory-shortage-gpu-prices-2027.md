@@ -25,4 +25,4 @@ TechSpot's current US street prices against launch price:
 
 Notebookcheck notes that other regions typically follow US prices one to two months later. Indian prices are already well above launch: on our tracker, the RTX 5070's lowest in-stock price was ₹1,02,909 on 13 December, 74% above its launch price. If the projections hold, prices here could climb further in early 2027. These are projections, not announced price rises.
 
-If you need a card soon, check today's lowest price and deal check on the [India price tracker](/price-drops/). Travelling? See whether [buying abroad](/buy-abroad/) works out cheaper after customs duty.
+If you need a card soon, check today's lowest price and deal check on the [India price tracker](/price-drops/), and see [how Indian prices compare with other countries](/india-vs-world/).
