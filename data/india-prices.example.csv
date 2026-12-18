@@ -1,0 +1,5 @@
+date,card,shop,price,url,stock,condition,note
+2026-12-20,rtx-5070,Example Shop A,99999,https://example.com/rtx-5070-listing,in,new,
+2026-12-20,rtx-5070,Example Shop B,98500,https://example.com/another-listing,out,new,
+2026-12-20,rtx-5070,Example Shop C,85000,https://example.com/used-listing,in,used,Ignored: not new
+2026-12-20,rx-9070-xt,Example Shop A,104999,https://example.com/rx-9070-xt-listing,in,new,

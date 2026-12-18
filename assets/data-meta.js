@@ -216,12 +216,29 @@
       "rx-7600": { v: 39999, d: "2026-12-13", s: "radeon-rx-7600" }
     } }
   ];
+  // ---------- Your own price checks (data/india-prices.csv, loaded as window.GPU_ATLAS_OWN_PRICES by the build) ----------
+  // A check date from your CSV is added as its own snapshot (or merged into a snapshot of the same date).
+  // Cards you didn't check that day keep their previous row and its old date, never an estimate.
+  (function () {
+    const OWN = window.GPU_ATLAS_OWN_PRICES;
+    if (!OWN || !OWN.snapshots || !OWN.snapshots.length) return;
+    OWN.snapshots.forEach((snap) => {
+      const same = D.IN_HISTORY.find((x) => x.checked === snap.checked);
+      if (same) { Object.assign(same.prices, snap.prices); same.own = true; same.shops = Object.assign(same.shops || {}, snap.shops); }
+      else D.IN_HISTORY.push({ checked: snap.checked, prices: Object.assign({}, snap.prices), own: true, shops: snap.shops });
+    });
+    D.IN_HISTORY.sort((a, b) => (a.checked < b.checked ? -1 : a.checked > b.checked ? 1 : 0));
+    for (let i = 1; i < D.IN_HISTORY.length; i++) {
+      const prev = D.IN_HISTORY[i - 1].prices, cur = D.IN_HISTORY[i].prices;
+      Object.keys(prev).forEach((id) => { if (!cur[id]) cur[id] = Object.assign({}, prev[id], { carried: true }); });
+    }
+  })();
   (function () {
     const latest = D.IN_HISTORY[D.IN_HISTORY.length - 1];
     Object.entries(latest.prices).forEach(([id, r]) => {
       const g = byId(id); if (!g) return;
       const key = "s-gpx-" + id;
-      D.SOURCES[key] = { t: `GPUPrix India — ${g.name} price tracker (retrieved ${r.d})`, u: `https://gpuprix.com/india/gpus/${r.s}` };
+      D.SOURCES[key] = r.url ? { t: `${r.shop} — ${g.name} listing (checked ${r.d})`, u: r.url } : { t: `GPUPrix India — ${g.name} price tracker (retrieved ${r.d})`, u: `https://gpuprix.com/india/gpus/${r.s}` };
       g.street = (g.street || []).filter((x) => x.c !== "IN");
       g.street.unshift({ c: "IN", v: r.v, date: r.d, src: key, note: r.note, oos: !!r.oos });
       if (!g.sources.includes(key)) g.sources.push(key);
@@ -286,6 +303,29 @@
     },
     notes: { JP: "No reliable RTX 5060 listing in Japan this month (the cheapest match was an accessory), so Japan is compared on four cards." }
   };
+
+  // ---------- Buying abroad: Indian baggage rules and tourist tax refunds (checked 18 Dec 2026) ----------
+  Object.assign(D.SOURCES, {
+    "pib-bag26": { t: "PIB — Baggage Rules, 2026 notified: free allowance raised to ₹75,000 (2 Feb 2026)", u: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2222384&reg=3&lang=1" },
+    "ref-bag26": { t: "Baggage Rules, 2026 — full text (Rule 5, free allowance; no pooling)", u: "https://www.referencer.in/Baggage_Rules/Baggage_Rules_2026.aspx" },
+    "cbic-pax": { t: "CBIC — Customs clearance of passengers at a glance (baggage duty 38.5%)", u: "https://www.cbic.gov.in/resources/htdocs-cbec/customs_clearance_of_passengers_at_a_glance.pdf" },
+    "zoll-tf": { t: "German Customs — tax-free shopping for non-EU travellers", u: "https://zoll.de/EN/Private-individuals/Travel/Leaving-Germany/Tax-free-shopping/tax-free-shopping.html" },
+    "jp-tf": { t: "japan-guide.com — tax-free shopping changes from 1 November 2026", u: "https://www.japan-guide.com/news/tax-free-shopping.html" },
+    "ato-trs": { t: "Australian Taxation Office — Tourist Refund Scheme", u: "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/in-detail/rules-for-specific-transactions/international-transactions/gst-free-sales-to-travellers-departing-australia/tourist-refund-scheme" },
+    "vl-vat": { t: "Visit London — no VAT refund on goods taken home in luggage", u: "https://www.visitlondon.com/traveller-information/essential-information/money/tax-free" },
+    "sti-us": { t: "Sales Tax Institute — foreign visitors and US sales tax refunds", u: "https://www.salestaxinstitute.com/sales_tax_faqs/foreign_visitor_sales_tax_refund" },
+    "ca-2007": { t: "Government of Canada — Visitor Rebate Program replaced (2007)", u: "https://www.canada.ca/en/news/archive/2007/06/canada-new-government-rolls-out-welcome-mat-foreign-tourists.html" }
+  });
+  D.CUSTOMS = {
+    checked: "2026-12-18",
+    allowance: 75000, allowanceSrc: ["pib-bag26", "ref-bag26"], since: "2026-02-02",
+    rate: 0.385, altRate: 0.35, rateSrc: "cbic-pax",
+    // Tourist tax refund for an Indian visitor carrying goods home. Refund operators usually keep a fee, so these are upper limits.
+    refund: { DE: { ok: true, src: "zoll-tf" }, JP: { ok: true, src: "jp-tf" }, AU: { ok: true, src: "ato-trs" }, GB: { ok: false, src: "vl-vat" }, US: { ok: false, src: "sti-us" }, CA: { ok: false, src: "ca-2007" } }
+  };
+
+  // Byline for news posts (content/news/*.md) that don't name an author.
+  D.AUTHOR = "Gaurav.k";
 
   // Email alerts: set to the Buttondown username once the newsletter exists (empty = hide the signup form).
   D.NEWSLETTER = "";
