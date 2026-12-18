@@ -74,7 +74,7 @@
   };
 
   // ---------- views ----------
-  function setTitle(t) { document.title = t ? `${t} — GPU Atlas` : "GPU Atlas — NVIDIA, AMD, Intel & Apple GPU reference"; }
+  function setTitle(t) { document.title = t ? `${t} — GPU Atlas` : "GPU prices in India today: RTX 50, RX 9000 & Arc deal check — GPU Atlas"; }
   function setNav(name) {
     document.querySelectorAll(".nav a").forEach((a) => {
       if (a.dataset.route === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -124,7 +124,8 @@
             <td class="num">${x.vsL == null ? `<span class="dim">—</span>` : `${x.vsL > 0 ? "+" : ""}${x.vsL}%<div class="sub" title="${esc(x.basis)}">vs ${esc(x.lv)}</div>`}</td>
             <td><span class="deal deal-${x.k}"><span aria-hidden="true">${icon[x.k]}</span> ${esc(x.t)}</span></td>
             <td>${x.oos ? "" : `<button class="btn sm watch-btn" type="button" data-id="${esc(x.id)}" data-v="${x.v}" aria-pressed="false">Watch</button>`}</td></tr>`).join("")}</tbody></table></div></section>` : "";
-        return hero + tr + board + split; })()}
+        const news = H.news && H.news.length ? `<section class="home-news" aria-labelledby="newsH"><div class="trk-head"><h2 id="newsH">GPU news</h2><p class="sub">What's moving GPU prices in India. <a href="${SUF_DIR("news/")}">All news</a></p></div><ul class="news-list">${H.news.map((x) => `<li><a class="news-card" href="${SUF_DIR(`news/${x.slug}/`)}"><time>${esc(x.date)}</time><b>${esc(x.title)}</b><span>${esc(x.summary)}</span></a></li>`).join("")}</ul></section>` : "";
+        return hero + tr + news + board + split; })()}
       <div class="recent"><h2>Recently launched</h2><div class="devs">${recent().map((g) => `<a class="dev" href="${page(g.id)}"><time>${esc(fmtDate(g.launch))}</time><p><strong>${esc(g.name)}.</strong> ${esc(blurb(g))}</p></a>`).join("")}</div></div>
       <h2 class="db-title">GPU database</h2>
       <div class="tabs" role="tablist">
