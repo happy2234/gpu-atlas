@@ -799,7 +799,7 @@ h2 { letter-spacing: -.015em; }
 .site-header .icon-btn { color: var(--text); border-color: var(--border-strong); border-radius: 999px; }
 .site-header .icon-btn:hover { background: var(--surface-2); }
 .site-header a:focus-visible, .site-header button:focus-visible { outline-color: var(--accent); }
-.site-header .field.country { border-radius: 999px; max-width: 132px; }
+.site-header .field.country { border-radius: 999px; max-width: 150px; }
 .site-header .nav a { padding-left: 10px; padding-right: 10px; }
 @media (max-width: 1180px) { .site-header .container { border-radius: 24px; padding: 10px 12px 4px 16px; } }
 @media (max-width: 640px) { .site-header { padding-top: 8px; } .site-header .container { margin: 0 8px; } }
@@ -959,3 +959,36 @@ h2 { letter-spacing: -.015em; }
 .post-cta .btn { min-height: 46px; padding: 0 22px; text-decoration: none; display: inline-flex; align-items: center; }
 .site-header .container { width: calc(100% - 24px); }
 @media (max-width: 640px) { .site-header .container { width: auto; } }
+.vs-grid { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.vs-grid a { display: block; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); text-decoration: none; color: var(--text); font-size: 14.5px; }
+.vs-grid a:hover { border-color: var(--accent); color: var(--accent-ink); }
+/* ---------- Database and compare tool: same look as the rest of the site ---------- */
+.tabs { gap: 6px; border-bottom: 0; margin: 28px 0 0; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { border: 0; margin: 0; border-radius: 999px; padding: 9px 16px; font: 500 14.5px var(--sans); color: var(--text-2); transition: background .2s, color .2s; }
+.tab:hover { background: var(--surface-2); color: var(--text); }
+.tab[aria-selected="true"] { background: var(--accent); color: #fff; font-weight: 600; border: 0; }
+[data-theme="dark"] .tab[aria-selected="true"] { color: #0f0e2e; }
+.tab[aria-selected="true"] .count { color: inherit; opacity: .8; }
+.toolbar { gap: 10px; padding: 16px 0; }
+.field, .compare-pick select { height: 42px; border: 1px solid var(--border-strong); border-radius: 999px; background-color: var(--surface); color: var(--text); font: 14.5px var(--sans); padding: 0 16px; }
+.field:focus, .compare-pick select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+select.field, .compare-pick select { padding-right: 34px; }
+.search { padding-left: 38px; background-position: 14px 50%; }
+.seg-ctl { gap: 4px; padding: 4px; border: 1px solid var(--border-strong); border-radius: 999px; overflow: visible; }
+.seg-ctl .seg-btn { border: 0; border-radius: 999px; height: 32px; padding: 0 14px; }
+.seg-ctl .seg-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+[data-theme="dark"] .seg-ctl .seg-btn[aria-pressed="true"] { color: #0f0e2e; }
+.budget input.field { border-radius: 999px; }
+.chip { border-radius: 999px; }
+.empty { border-radius: 22px; }
+.brand-tag { border-radius: 999px; padding: 3px 8px; }
+.badge { border-radius: 999px; }
+.site-header .field.country { height: 36px; }
+.news-thumb { display: block; width: calc(100% + 40px); max-width: none; height: auto; margin: -18px -20px 8px; border-radius: 22px 22px 0 0; border-bottom: 1px solid var(--border); }
+.news-card { overflow: hidden; }
+.post-hero, .post-fig { margin: 24px 0; }
+.post-hero img, .post-fig img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--border); background: #f4f5ff; }
+.post-hero figcaption, .post-fig figcaption { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+.post-body blockquote, .post-body .q { margin: 20px 0; padding: 4px 0 4px 18px; border-left: 4px solid var(--accent); color: var(--text); font-size: 17px; }
+.post-note { margin-top: 18px; font-size: 13px; }

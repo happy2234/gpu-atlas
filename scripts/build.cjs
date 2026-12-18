@@ -365,7 +365,7 @@ function productPage(g) {
         <aside>
           ${siblings.length > 1 ? `<div class="panel"><h3>${esc(g.series)} family</h3><ul>${siblings.map((x) => `<li class="${x === g ? "here" : ""}">${x === g ? esc(x.name) : `<a href="${link(x)}">${esc(x.name)}</a>`}</li>`).join("")}</ul></div>` : ""}
           ${similar.length ? `<div class="panel"><h3>Similar launch price</h3><ul>${similar.map((x) => `<li><a href="${link(x)}">${esc(x.name)}</a> <span class="sub">${esc(money(x.msrp, "US"))}</span></li>`).join("")}</ul></div>` : ""}
-          ${vsFor(g).length ? `<div class="panel"><h3>Head-to-head</h3><ul>${vsFor(g).map((v) => `<li><a href="${dir(p + "compare/" + v.slug + "/")}">${esc(vsName(v))}</a></li>`).join("")}</ul></div>` : ""}
+          ${vsFor(g).length ? `<div class="panel"><h3>Head-to-head</h3><ul>${vsFor(g).slice(0, 10).map((v) => `<li><a href="${dir(p + "compare/" + v.slug + "/")}">${esc(vsName(v))}</a></li>`).join("")}${vsFor(g).length > 10 ? `<li><a href="${dir(p + "compare/")}"><b>All ${vsFor(g).length} comparisons</b></a></li>` : ""}</ul></div>` : ""}
           ${reviewsPanel(g)}
           <div class="panel"><h3>Sources</h3><ul>${sources.length ? sources.map((src) => `<li class="src">${src.u ? `<a href="${esc(src.u)}" target="_blank" rel="noopener">${esc(src.t)}</a>` : esc(src.t)}</li>`).join("") : "<li class='src'>Launch specifications</li>"}</ul></div>
         </aside>
@@ -482,6 +482,14 @@ function timelineChart(depth) {
 
 // ---------- SEO: head-to-head comparison pages ----------
 const memNum = (g) => { const m = g.specs.mem; if (typeof m === "number") return m; const x = String(m || "").match(/(\d+)\s*GB/); return x ? Number(x[1]) : null; };
+const VS_GROUPS = [
+  { key: "desktop", label: "Desktop graphics cards", has: (g) => g.seg === "desktop" },
+  { key: "laptop", label: "Laptop GPUs", has: (g) => g.seg === "laptop" },
+  { key: "pro", label: "Workstation cards", has: (g) => g.seg === "pro" && !/laptop/.test(g.id) },
+  { key: "pro-laptop", label: "Workstation laptop GPUs", has: (g) => g.seg === "pro" && /laptop/.test(g.id) },
+  { key: "systems", label: "AI PCs and Macs", has: (g) => g.seg === "systems" },
+  { key: "datacenter", label: "Data center", has: (g) => g.seg === "datacenter" },
+  { key: "edge", label: "Edge and robotics", has: (g) => g.seg === "edge" }];
 const VS = (() => {
   const pool = LIST.filter((g) => g.seg === "desktop" && g.msrp && ["current", "previous"].includes(g.status));
   const seen = new Set(), pairs = [];
@@ -498,6 +506,10 @@ const VS = (() => {
     const prev = pool.filter((x) => x.brand === g.brand && x.status === "previous").sort((p, q) => Math.abs(p.msrp - g.msrp) - Math.abs(q.msrp - g.msrp))[0];
     if (prev && Math.abs(prev.msrp - g.msrp) / g.msrp <= 0.25) add(g, prev);
   }
+  // Every pair of GPUs on the market today, within the same kind of product (desktop cards also include older cards we still track in Indian shops).
+  const tracked = new Set(Object.keys(((D.IN_HISTORY || []).slice(-1)[0] || { prices: {} }).prices));
+  const live = (g) => g.status === "current" || (g.seg === "desktop" && tracked.has(g.id));
+  for (const grp of VS_GROUPS) { const list = LIST.filter((g) => live(g) && grp.has(g)); for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) add(list[i], list[j]); }
   return pairs;
 })();
 const vsFor = (g) => VS.filter((v) => v.a === g || v.b === g);
@@ -509,7 +521,9 @@ function vsPage(v) {
   const keys = [["Architecture", (g) => g.arch], ["Launch", (g) => fmtDate(g.launch)], ["US launch price", (g) => g.msrp ? money(g.msrp, "US") : "—"],
     ...FIELDS.flatMap(([, f]) => f).filter(([k]) => [a, b].some((g) => specVal(g, k) != null && specVal(g, k) !== "")).map(([k, l]) => [l, (g) => { const x = specVal(g, k); return x == null || x === "" ? "—" : fmtField(k, x); }])];
   const rows = keys.map(([l, f]) => { const va = String(f(a)), vb = String(f(b)); const d = va !== vb && va !== "—" && vb !== "—" ? " diff" : ""; return `<tr><th scope="row">${esc(l)}</th><td class="${cls(va)}${d}">${esc(va)}</td><td class="${cls(vb)}${d}">${esc(vb)}</td></tr>`; }).join("");
-  const priceRows = COUNTRIES.filter((c) => priceIn(a, c.code) != null || priceIn(b, c.code) != null).map((c) => `<tr><th scope="row">${esc(c.name)}</th><td class="num">${priceCell(a, c.code)}</td><td class="num">${priceCell(b, c.code)}</td></tr>`).join("");
+  const inNow = (g) => { const r = inRow(g); return r ? `${inr(r.v)}${r.oos ? " (out of stock)" : ""}` : "—"; };
+  const inRowHtml = inRow(a) || inRow(b) ? `<tr><th scope="row">India, lowest price this week</th><td class="num"><b>${esc(inNow(a))}</b></td><td class="num"><b>${esc(inNow(b))}</b></td></tr>` : "";
+  const priceRows = inRowHtml + COUNTRIES.filter((c) => priceIn(a, c.code) != null || priceIn(b, c.code) != null).map((c) => `<tr><th scope="row">${esc(c.name)}</th><td class="num">${priceCell(a, c.code)}</td><td class="num">${priceCell(b, c.code)}</td></tr>`).join("");
   const facts = [];
   const ma = memNum(a), mb = memNum(b);
   if (a.msrp && b.msrp && a.msrp !== b.msrp) { const [c, e] = a.msrp < b.msrp ? [a, b] : [b, a]; facts.push(`${shortName(c.name)} launched at ${money(c.msrp, "US")} in the US, ${money(e.msrp - c.msrp, "US")} less than the ${shortName(e.name)} (${money(e.msrp, "US")}).`); }
@@ -524,7 +538,7 @@ function vsPage(v) {
     <div class="page-head"><p class="eyebrow">Head-to-head</p><h1>${esc(a.name)} vs ${esc(b.name)}</h1><div class="meta"><span>Updated ${esc(D.updated)}</span><span>Specifications from official sources</span></div></div>
     <div class="section"><h2>Key differences</h2><ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>
     <div class="section"><h2>Specifications</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th><span class="sr-only">Spec</span></th><th><a href="${link(a)}">${esc(a.name)}</a></th><th><a href="${link(b)}">${esc(b.name)}</a></th></tr></thead><tbody>${rows}</tbody></table></div><p class="sub" style="margin-top:8px">Values in bold differ between the two. A dash means the spec does not apply to that brand.</p></div>
-    ${priceRows ? `<div class="section"><h2>Launch price by country</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th><span class="sr-only">Country</span></th><th>${esc(shortName(a.name))}</th><th>${esc(shortName(b.name))}</th></tr></thead><tbody>${priceRows}</tbody></table></div></div>` : ""}
+    ${priceRows ? `<div class="section"><h2>Prices</h2><div class="table-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table class="data vs"><thead><tr><th><span class="sr-only">Price</span></th><th>${esc(shortName(a.name))}</th><th>${esc(shortName(b.name))}</th></tr></thead><tbody>${priceRows}</tbody></table></div></div>` : ""}
     ${rev(a) || rev(b) ? `<div class="section"><h2>Independent reviews</h2><ul class="plain">${rev(a)}${rev(b)}</ul></div>` : ""}
     <div class="section"><p>Not sure which to pick? Try the <a href="${dir(p + "gpu-finder/")}">GPU finder</a>. Full spec sheets: <a href="${link(a)}">${esc(a.name)}</a> · <a href="${link(b)}">${esc(b.name)}</a>.</p>
     ${more.length ? `<p class="sub">More comparisons: ${more.map((x) => `<a href="${dir(p + "compare/" + x.slug + "/")}">${esc(vsName(x))}</a>`).join(" · ")}</p>` : ""}</div>`;
@@ -534,10 +548,13 @@ function vsPage(v) {
 }
 function vsIndex() {
   const depth = 1, p = up(depth);
-  const byBrand = {}; VS.forEach((v) => { const k = v.a.brand === v.b.brand ? `${v.a.brand} vs ${v.a.brand}` : `${v.a.brand} vs ${v.b.brand}`; (byBrand[k] = byBrand[k] || []).push(v); });
-  const body = `<div class="page-head"><p class="eyebrow">Comparisons</p><h1>Graphics card head-to-heads</h1><p class="lead">Side-by-side specifications and launch prices for cards people most often compare: rivals at a similar price, neighbours in the same family, and each card's predecessor. To compare any combination, use the <a href="${dir(p) || "./"}#compare">compare tool</a>.</p></div>
-    ${Object.entries(byBrand).map(([k, list]) => `<div class="section"><h2>${esc(k)}</h2><ul class="guide-list">${list.map((v) => `<li><a href="${dir(p + "compare/" + v.slug + "/")}">${esc(vsName(v))}</a><span class="sub">${esc(money(v.a.msrp, "US"))} vs ${esc(money(v.b.msrp, "US"))}</span></li>`).join("")}</ul></div>`).join("")}`;
-  return layout({ title: "GPU comparisons: NVIDIA vs AMD vs Intel head-to-heads — GPU Atlas", desc: "Head-to-head comparisons of current graphics cards: specs, memory, power and launch prices side by side.", canonical: `${SITE}/compare/`, depth, body, og: null, active: "compare" });
+  const grpOf = (v) => VS_GROUPS.find((g) => g.has(v.a) && g.has(v.b)) || { key: "other", label: "Other comparisons" };
+  const groups = []; VS.forEach((v) => { const g = grpOf(v); let x = groups.find((y) => y.key === g.key); if (!x) groups.push(x = { ...g, list: [] }); x.list.push(v); });
+  groups.sort((x, y) => VS_GROUPS.findIndex((g) => g.key === x.key) - VS_GROUPS.findIndex((g) => g.key === y.key));
+  const body = `<div class="page-head"><h1>GPU comparisons: every card on the market, head to head</h1><p class="lead">${VS.length} side-by-side comparisons of specs and prices, including this week's price in India where we track it. To line up three or four products, use the <a href="${dir(p) || "./"}#compare">compare tool</a>.</p></div>
+    <nav class="rank-toc" aria-label="Jump to">${groups.map((g) => `<a href="#${g.key}">${esc(g.label)} (${g.list.length})</a>`).join("")}</nav>
+    ${groups.map((g) => `<section class="section rank-sec" id="${g.key}"><h2>${esc(g.label)}</h2><ul class="vs-grid">${g.list.map((v) => `<li><a href="${dir(p + "compare/" + v.slug + "/")}">${esc(vsName(v))}</a></li>`).join("")}</ul></section>`).join("")}`;
+  return layout({ title: "GPU comparisons: every current NVIDIA, AMD and Intel GPU head to head — GPU Atlas", desc: `${VS.length} head-to-head comparisons of current graphics cards, laptop GPUs, workstation cards and AI PCs: specs, memory, power and prices side by side, with Indian prices.`, canonical: `${SITE}/compare/`, depth, body, og: null, active: "compare" });
 }
 
 // ---------- SEO: brand hubs ----------
@@ -1162,6 +1179,9 @@ function mdToHtml(md) {
   for (const line of md.split(/\r?\n/)) {
     const t = line.trim();
     if (!t) { flush(); continue; }
+    const bq = t.match(/^>\s+(.*)$/); if (bq) { flush(); out.push(`<blockquote>${inlineMd(bq[1])}</blockquote>`); continue; }
+    const im = t.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/);
+    if (im) { flush(); const src = im[2].replace(/^img\//, "../img/"); out.push(`<figure class="post-fig"><img src="${esc(src)}" alt="${esc(im[1])}" loading="lazy" width="1200">${im[3] ? `<figcaption>${inlineMd(im[3])}</figcaption>` : ""}</figure>`); continue; }
     const h = t.match(/^(#{2,3})\s+(.*)$/); if (h) { flush(); out.push(`<h${h[1].length}>${inlineMd(h[2])}</h${h[1].length}>`); continue; }
     const li = t.match(/^[-*]\s+(.*)$/); if (li) { if (para.length) { out.push(`<p>${inlineMd(para.join(" "))}</p>`); para = []; } (list = list || []).push(li[1]); continue; }
     if (list) flush(); para.push(t);
@@ -1178,7 +1198,7 @@ function loadNews() {
       if (kv[1] === "source") { const [t, u] = kv[2].split("|").map((x) => x.trim()); if (u) meta.sources.push({ t, u }); } else meta[kv[1]] = kv[2].trim(); }
     if (!meta.title || !/^\d{4}-\d{2}-\d{2}$/.test(meta.date || "")) { console.warn(`! content/news/${f}: needs a title and a YYYY-MM-DD date; skipped`); return null; }
     if (meta.draft === "true") return null;
-    return { slug: f.replace(/\.md$/, ""), ...meta, author: meta.author || D.AUTHOR || "GPU Atlas", html: mdToHtml(m[2]) };
+    return { slug: f.replace(/\.md$/, ""), ...meta, author: meta.author || D.AUTHOR || "GPU Atlas", html: mdToHtml(m[2]), readMin: Math.max(1, Math.round(m[2].split(/\s+/).length / 220)) };
   }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date));
 }
 const NEWS = loadNews();
@@ -1186,15 +1206,18 @@ function newsPage(n) {
   const depth = 2, p = up(depth), i = NEWS.indexOf(n), more = NEWS.filter((x) => x !== n).slice(0, 3);
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Home</a> / <a href="${dir(p + "news/")}">GPU news</a></nav>
     <article class="post"><header class="post-head"><h1>${esc(n.title)}</h1>${n.summary ? `<p class="lead">${esc(n.summary)}</p>` : ""}
-      <p class="post-by">By <b>${esc(n.author)}</b> <span class="sub">${esc(fmtDate(n.date))}</span></p></header>
+      <p class="post-by">By <b>${esc(n.author)}</b> <span class="sub">${esc(fmtDate(n.date))}${n.readMin ? ` · ${n.readMin} min read` : ""}</span></p></header>
+      ${n.image ? `<figure class="post-hero"><img src="../img/${esc(n.image)}" alt="${esc(n.imageAlt || n.title)}" width="1200" height="630"><figcaption>Graphic: GPU Atlas, made from the sources listed below.</figcaption></figure>` : ""}
       <div class="prose post-body">${n.html}</div>
       ${n.sources.length ? `<section class="post-src"><h2>Sources</h2><ul>${n.sources.map((x) => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t || x.u)}</a></li>`).join("")}</ul></section>` : ""}
+      <p class="post-note sub">Graphics are original work by GPU Atlas, drawn from the figures in the sources above. Quotes are attributed to the people and publications that reported them. This article is for information only.</p>
       <p class="post-cta"><a class="btn primary" href="${dir(p + "price-drops/")}">See this week's GPU prices in India</a></p></article>
     ${more.length ? `<section class="section"><h2>More GPU news</h2><ul class="news-list">${more.map((x) => newsCard(x, p)).join("")}</ul></section>` : ""}`;
   const jsonld = { "@context": "https://schema.org", "@type": "NewsArticle", headline: n.title, datePublished: n.date, dateModified: n.date, author: { "@type": "Person", name: n.author }, publisher: { "@type": "Organization", name: "GPU Atlas", url: SITE }, mainEntityOfPage: `${NEWS_URL}${n.slug}/`, description: n.summary || "" };
-  return layout({ title: `${n.title} — GPU Atlas`, desc: n.summary || n.title, canonical: `${NEWS_URL}${n.slug}/`, depth, body, jsonld, active: "news" });
+  if (n.image) jsonld.image = `${NEWS_URL}img/${n.image}`;
+  return layout({ title: `${n.title} — GPU Atlas`, desc: n.summary || n.title, canonical: `${NEWS_URL}${n.slug}/`, depth, body, jsonld, active: "news", og: hasOg(`news-${n.slug}`) ? `news-${n.slug}` : null });
 }
-const newsCard = (x, p) => `<li><a class="news-card" href="${dir(`${p}news/${x.slug}/`)}"><time datetime="${esc(x.date)}">${esc(fmtDate(x.date))}</time><b>${esc(x.title)}</b>${x.summary ? `<span>${esc(x.summary)}</span>` : ""}</a></li>`;
+const newsCard = (x, p) => `<li><a class="news-card" href="${dir(`${p}news/${x.slug}/`)}">${x.image ? `<img class="news-thumb" src="${p}news/img/${esc(x.image)}" alt="" loading="lazy" width="1200" height="630">` : ""}<time datetime="${esc(x.date)}">${esc(fmtDate(x.date))}</time><b>${esc(x.title)}</b>${x.summary ? `<span>${esc(x.summary)}</span>` : ""}</a></li>`;
 function newsIndex() {
   const depth = 1, p = up(depth);
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Home</a></nav>
@@ -1482,7 +1505,7 @@ function indexHtml() {
   <meta property="og:image" content="${SITE}/og/default.png">
   <meta name="twitter:card" content="summary_large_image">
 ${SUF ? `  <script>window.GPU_ATLAS_LINK_SUFFIX=${JSON.stringify(SUF)};</script>\n` : ""}`;
-  const homeData = IN_NOW ? { news: NEWS.slice(0, 3).map((n) => ({ slug: n.slug, title: n.title, date: fmtDate(n.date), summary: n.summary || "" })), checked: fmtDate(IN_NOW.checked), edition: IN_ED.label, tag: homeTag(), tracker: homeTracker(), summary: snapshotSummary(IN_NOW, IN_PREV), game: homeGame(), ai: homeAi(), picks: IN_PICKS.filter((x) => [60000, 100000, 125000, 200000].includes(x.max)).map((x) => ({ id: x.pick.id, label: x.label, name: x.pick.name, price: inr(inRow(x.pick).v), mem: `${memText(x.pick) || ""} · ${useFor(x.pick).split(",")[0]}` })) } : null;
+  const homeData = IN_NOW ? { news: NEWS.slice(0, 3).map((n) => ({ slug: n.slug, title: n.title, date: fmtDate(n.date), summary: n.summary || "", image: n.image || "" })), checked: fmtDate(IN_NOW.checked), edition: IN_ED.label, tag: homeTag(), tracker: homeTracker(), summary: snapshotSummary(IN_NOW, IN_PREV), game: homeGame(), ai: homeAi(), picks: IN_PICKS.filter((x) => [60000, 100000, 125000, 200000].includes(x.max)).map((x) => ({ id: x.pick.id, label: x.label, name: x.pick.name, price: inr(inRow(x.pick).v), mem: `${memText(x.pick) || ""} · ${useFor(x.pick).split(",")[0]}` })) } : null;
   html = html.replace("</head>", head + (homeData ? `  <script>window.GPU_ATLAS_HOME=${JSON.stringify(homeData).replace(/</g, "\\u003c")};</script>\n` : "") + "</head>");
   html = html.replace(/(href|src)="assets\/([\w-]+\.(?:css|js))"/g, (m, a, f) => `${a}="assets/${f}?v=${ASSET_V}"`);
   html = html.replace(/<nav class="nav" aria-label="Main">[\s\S]*?<\/nav>/, `<nav class="nav" aria-label="Main">${NAV("", true).map(([l, h, k]) => `<a href="${h}"${k === "finder" ? ' class="cta"' : ""}${["database", "compare"].includes(k) ? ` data-route="${k}"` : ""}>${l}</a>`).join("")}</nav>`);
@@ -1684,6 +1707,15 @@ write("ai-checker/index.html", aiCheckerPage());
 if (IN_NOW) write("gpu-price-ranking/index.html", rankingPage());
 if (D.COUNTRY_PRICES) write("gpu-prices-by-country/index.html", countryPage());
 { const wv = worldPage(); if (wv) { write("india-vs-world/index.html", wv); write("buy-abroad/index.html", movedPage(`${SITE}/india-vs-world/`)); } }
+if (NEWS.length && fs.existsSync(path.join(NEWS_DIR, "img"))) {
+  copyDir(path.join(NEWS_DIR, "img"), path.join(OUT, "news", "img"));
+  let Resvg = null; try { ({ Resvg } = require("@resvg/resvg-js")); } catch (e) {}
+  if (Resvg) for (const n of NEWS) if (n.image && /\.svg$/.test(n.image)) {
+    const svg = fs.readFileSync(path.join(NEWS_DIR, "img", n.image), "utf8");
+    const png = new Resvg(svg, { fitTo: { mode: "width", value: 1200 }, font: { fontFiles: ["Inter-Regular.otf", "Inter-SemiBold.otf", "Inter-Bold.otf"].map((f) => path.join(__dirname, "fonts", f)), loadSystemFonts: false, defaultFontFamily: "Inter" } }).render().asPng();
+    fs.mkdirSync(path.join(OUT, "og"), { recursive: true }); fs.writeFileSync(path.join(OUT, "og", `news-${n.slug}.png`), png);
+  }
+}
 if (NEWS.length) { write("news/index.html", newsIndex()); write("news/feed.xml", newsFeed()); for (const n of NEWS) write(`news/${n.slug}/index.html`, newsPage(n)); }
 if (IN_NOW) { write("best-gpu-under/index.html", searchHubPage()); for (const b of BUDGET_PAGES) write(`best-gpu-under/${b.slug}/index.html`, budgetPage(b)); for (const m of AI_MODELS) write(`ai/${m[0]}/index.html`, aiModelPage(m)); write("best-gpu-india/index.html", bestIndiaPage()); write("price-drops/index.html", priceDropsPage()); write("price-drops/feed.xml", priceFeed()); }
 write("architectures/index.html", archIndex());
