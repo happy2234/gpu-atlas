@@ -113,7 +113,7 @@ ${jsonld ? `  <script type="application/ld+json">${JSON.stringify(jsonld).replac
     <div class="container">
       <a class="brand" href="${dir(p) || "./"}" aria-label="GPU Atlas home"><img class="brand-logo on-light" src="${p}assets/brand/logo-light.png" alt="GPU Atlas" width="163" height="30"><img class="brand-logo on-dark" src="${p}assets/brand/logo-dark.png" loading="lazy" alt="" aria-hidden="true" width="162" height="30"></a>
       <nav class="nav" aria-label="Main">${nav.map(([l, h, k]) => `<a href="${h}"${k === "finder" ? ' class="cta"' : ""}${k === active ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
-      <button class="icon-btn" id="themeBtn" type="button">Theme</button>
+      <button class="theme-switch" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><span class="ts-track" aria-hidden="true"><svg class="ts-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><svg class="ts-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="ts-knob"></span></span></button>
     </div>
   </header>
   <main><div class="container">
@@ -124,7 +124,7 @@ ${body}
   (function(){
     var b=document.getElementById("themeBtn");
     function cur(){return document.documentElement.getAttribute("data-theme")||"light";}
-    function label(){b.textContent=cur()==="dark"?"Light":"Dark";}
+    function label(){b.setAttribute("aria-checked",cur()==="dark"?"true":"false");}
     label();
     b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("gpuatlas:theme",JSON.stringify(n))}catch(e){}label();});
     var c=document.getElementById("cmpBtn");

@@ -401,8 +401,7 @@
   const themeBtn = document.getElementById("themeBtn");
   function applyTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
-    themeBtn.textContent = t === "dark" ? "Light" : "Dark";
-    themeBtn.setAttribute("aria-label", `Switch to ${t === "dark" ? "light" : "dark"} theme`);
+    themeBtn.setAttribute("aria-checked", t === "dark" ? "true" : "false");
   }
   let theme = store.get("theme", null);
   if (!theme) { try { theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (e) { theme = "light"; } }
