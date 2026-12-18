@@ -1014,3 +1014,5 @@ select.field, .compare-pick select { padding-right: 34px; }
 .wb-col dt { color: var(--muted); }
 .wb-col dd { margin: 0; text-align: right; }
 @media (max-width: 700px) { .wb-grid { grid-template-columns: 1fr; } }
+.buy-now { margin: 4px 0 18px; padding: 14px 18px; border-radius: 18px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); max-width: 860px; }
+.buy-now p { margin: 0; line-height: 1.55; }

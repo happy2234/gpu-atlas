@@ -291,6 +291,33 @@ function shopList(g) {
   const list = snap.shops[g.id];
   return `<div class="shops"><p class="shops-h"><b>Prices at Indian shops</b> <span class="sub">checked ${esc(fmtDate(snap.checked))}, new cards only</span></p><ul class="shop-list">${list.map((x) => `<li${x.inStock ? "" : ' class="oos"'}><span class="sl-shop">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener nofollow">${esc(x.shop)}</a>` : esc(x.shop)}</span><span class="sl-stock">${x.inStock ? "In stock" : "Out of stock"}</span><b class="sl-v">${esc(inr(x.v))}</b></li>`).join("")}</ul></div>`;
 }
+// ---------- Search-friendly titles and an "on sale in India today" pointer for cards we don't track ----------
+// Cards that never launched but whose chip is on sale in another product.
+const ALT_FOR = { "arc-b770": "arc-pro-b70" };
+const listJoin = (a) => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} & ${a[a.length - 1]}`;
+function pageTitle(g) {
+  const r = inRow(g);
+  if (r && !r.oos) return `${g.name} price in India: ${inr(r.v)} (${fmtDate(r.date)}), specs & deal check`;
+  const full = new RegExp(`^(${g.brand}|GeForce|Radeon|TITAN|Apple|Intel|AMD|NVIDIA)\\b`, "i").test(g.name) ? g.name : `${g.brand} ${g.name}`;
+  const nm = full.replace(/ \(unconfirmed\)$/, "");
+  if (["rumored", "announced", "roadmap"].includes(g.status)) return `${nm}: release date, specs and latest status`;
+  const dated = g.launch && /\d{4}/.test(g.launch);
+  if (g.seg === "laptop") { const pw = fmtPower(g.specs); return `${nm}: specs${memText(g) ? `, ${memText(g)} VRAM` : ""}${pw !== "—" ? `, power (${pw})` : ""}${dated ? " & release date" : ""}`; }
+  const parts = ["specs", dated ? "release date" : null, g.msrp ? `${money(g.msrp, "US")} launch price` : null, priceIn(g, "IN") != null ? "India price" : null].filter(Boolean);
+  return `${nm}: ${listJoin(parts)}`;
+}
+// The closest current card on sale in India for a card we don't track (same brand first, nearest launch price).
+function onSaleNow(g) {
+  const r = inRow(g); if (r && !r.oos) return null;
+  if (ALT_FOR[g.id]) { const a = BY_ID[ALT_FOR[g.id]]; return a ? { g: a, kind: "chip" } : null; }
+  if (g.seg !== "desktop") return null;
+  const pool = TRACKED().filter((x) => x.id !== g.id && !inRow(x).oos && x.msrp);
+  if (!g.msrp) { const cheapest = pool.slice().sort((a, b) => inRow(a).v - inRow(b).v)[0]; return cheapest ? { g: cheapest, kind: "price", cheapest: true } : null; }
+  const near = (list) => list.sort((a, b) => Math.abs(a.msrp - g.msrp) - Math.abs(b.msrp - g.msrp))[0];
+  const same = near(pool.filter((x) => x.brand === g.brand)), any = near(pool.slice());
+  const pick = same && Math.abs(same.msrp - g.msrp) / g.msrp <= 0.35 ? same : any;
+  return pick ? { g: pick, kind: "price" } : null;
+}
 function productPage(g) {
   const depth = 2, p = up(depth), canonical = gpuUrl(g.id);
   const s = g.specs, d = derived(g);
@@ -350,6 +377,8 @@ function productPage(g) {
       ${g.summary ? `<p class="lead" style="margin-top:18px">${esc(g.summary)}</p>` : ""}
       ${g.status === "rumored" ? `<div class="callout">This product has not been announced. Details come from press reports and leaks and may be wrong.</div>` : ""}
       ${g.status === "roadmap" ? `<div class="callout">Roadmap item. Specifications are preliminary and may change before release.</div>` : ""}
+      ${(() => { const o = onSaleNow(g); if (!o) return ""; const x = o.g, xr = inRow(x), lk = `${p}gpu/${x.id}/${SUF}`;
+        return `<div class="buy-now">${o.kind === "chip" ? `<p><b>Available now on the same chip:</b> the <a href="${lk}">${esc(x.name)}</a>${x.launch ? `, launched ${esc(fmtDate(x.launch))}` : ""}${memText(x) ? `, with ${esc(memText(x))}` : ""}.</p>` : `<p><b>Want a new card you can buy today?</b> The ${o.cheapest ? "cheapest" : "closest"} current card we track in Indian shops is the <a href="${lk}">${esc(x.name)}</a>${memText(x) ? ` (${esc(memText(x))})` : ""} at <b>${esc(inr(xr.v))}</b>, checked ${esc(fmtDate(xr.date))}.${x.msrp && g.msrp ? ` It launched at ${esc(money(x.msrp, "US"))}, against ${esc(money(g.msrp, "US"))} for the ${esc(shortName(g.name))}.` : ""} <a href="${dir(p + "price-drops/")}">All India prices</a></p>`}</div>`; })()}
       ${ks.length ? `<div class="keystats">${ks.map((x) => `<div class="keystat"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}${x.u ? `<small>${esc(x.u)}</small>` : ""}</div></div>`).join("")}</div>` : ""}
       <div class="detail-grid">
         <div>
@@ -384,7 +413,7 @@ function productPage(g) {
     ] },
     ...(faqFor(g).length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqFor(g).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : [])
   ];
-  return layout({ title: inRow(g) && !inRow(g).oos ? `${g.name} price in India: ${inr(inRow(g).v)} (${fmtDate(inRow(g).date)}), specs & deal check — GPU Atlas` : priceIn(g, "IN") != null ? `${g.name}: specs, price in India & ${Object.keys(g.prices).length - 1} more countries — GPU Atlas` : `${g.name} specs, price & variants — GPU Atlas`, desc: inRow(g) && !inRow(g).oos ? `The lowest in-stock price for the ${g.name}${memText(g) ? ` (${memText(g)})` : ""} in India is ${inr(inRow(g).v)}, checked ${fmtDate(inRow(g).date)}. See if it's a good deal, how the price has moved, and full specs.` : describe(g), canonical, depth, body, og: hasOg(g.id) ? g.id : null, jsonld, active: "database" });
+  return layout({ title: `${pageTitle(g)} — GPU Atlas`, desc: inRow(g) && !inRow(g).oos ? `The lowest in-stock price for the ${g.name}${memText(g) ? ` (${memText(g)})` : ""} in India is ${inr(inRow(g).v)}, checked ${fmtDate(inRow(g).date)}. See if it's a good deal, how the price has moved, and full specs.` : describe(g) + (() => { const o = onSaleNow(g); return o && o.kind === "price" ? ` On sale in India today: ${o.g.name} at ${inr(inRow(o.g).v)}.` : o ? ` Same chip on sale now: ${o.g.name}.` : ""; })(), canonical, depth, body, og: hasOg(g.id) ? g.id : null, jsonld, active: "database" });
 }
 
 // ---------- guides ----------
