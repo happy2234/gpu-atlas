@@ -325,7 +325,7 @@
   };
 
   // Byline for news posts (content/news/*.md) that don't name an author.
-  D.AUTHOR = "Gaurav Kumar";
+  D.AUTHOR = "Gaurav.k";
 
   // Email alerts: set to the Buttondown username once the newsletter exists (empty = hide the signup form).
   D.NEWSLETTER = "";
