@@ -1016,3 +1016,10 @@ select.field, .compare-pick select { padding-right: 34px; }
 @media (max-width: 700px) { .wb-grid { grid-template-columns: 1fr; } }
 .buy-now { margin: 4px 0 18px; padding: 14px 18px; border-radius: 18px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); max-width: 860px; }
 .buy-now p { margin: 0; line-height: 1.55; }
+/* ---------- Every GPU list ---------- */
+.ag-brand h2 .sub { font-family: var(--sans); font-size: 15px; font-weight: 500; }
+.ag-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.ag-list a { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); text-decoration: none; color: var(--text); }
+.ag-list a:hover { border-color: var(--accent); }
+.ag-list span { font-size: 13px; color: var(--muted); }
+.ag-list li[hidden], .ag-brand[hidden] { display: none; }

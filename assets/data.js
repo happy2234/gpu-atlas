@@ -55,7 +55,7 @@
     datacenter: "Data Center",
     systems: "AI PCs & Systems",
     edge: "Edge & Automotive"
-  };
+  , integrated: "Integrated graphics", mobile: "Phone & tablet GPUs", classic: "Classic (pre-2000)"};
 
   const STATUS = {
     current: "Current",

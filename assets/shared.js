@@ -79,7 +79,7 @@
   const FIELDS = [
     ["GPU", [
       ["chip", "GPU / chip"], ["process", "Process"], ["transistors", "Transistors", (v) => typeof v === "number" ? `${v} billion` : v],
-      ["die", "Die size", (v) => `${v} mm²`], ["gpus", "Configuration"], ["sm", "Streaming multiprocessors"], ["cu", "Compute units"],
+      ["die", "Die size", (v) => `${v} mm²`], ["gpus", "Configuration"], ["config", "Shader configuration"], ["sm", "Streaming multiprocessors"], ["cu", "Compute units"],
       ["cuda", "CUDA cores", fmtInt], ["sp", "Stream processors", fmtInt], ["tensor", "Tensor Cores", fmtInt], ["rt", "RT cores", fmtInt],
       ["rta", "Ray accelerators", fmtInt], ["aia", "AI accelerators", fmtInt],
       ["xe", "Xe-cores"], ["gcores", "GPU cores (max)", fmtInt], ["shaders", "Shader ALUs", fmtInt], ["xmx", "XMX engines", fmtInt], ["rtu", "Ray-tracing units", fmtInt], ["rops", "ROPs", fmtInt],

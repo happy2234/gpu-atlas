@@ -74,6 +74,36 @@ vm.createContext(ctx);
 for (const f of ["data.js", "data-amd.js", "data-meta.js", "data-apple.js", "shared.js"]) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, "assets", f), "utf8"), ctx, { filename: f });
 }
+// ---------- GPU catalogue: data/catalog/*.csv (one GPU per row, every row sourced) ----------
+// Columns: id,name,brand,seg,series,arch,status,launch,msrp,chip,process,transistors,die,cores,base,boost,mem,memType,bus,bw,power,pcie,summary,sources
+// Empty cells are left out, never estimated. Rows whose id already exists in the hand-written data are skipped.
+function loadCatalog(dirPath) {
+  if (!fs.existsSync(dirPath)) return { rows: [], sources: {} };
+  const rows = [], sources = {}; const num = (v) => { const n = Number(String(v).replace(/[,\s]/g, "")); return v !== "" && isFinite(n) ? n : null; };
+  for (const f of fs.readdirSync(dirPath).filter((x) => x.endsWith(".csv")).sort()) {
+    const [head, ...body] = parseCsv(fs.readFileSync(path.join(dirPath, f), "utf8").replace(/^\uFEFF/, "")); if (!head) continue;
+    const H = head.map((h) => h.trim()), get = (r, k) => { const i = H.indexOf(k); return i < 0 ? "" : String(r[i] ?? "").trim(); };
+    body.forEach((r, n) => {
+      const id = get(r, "id").toLowerCase(), name = get(r, "name"), brand = get(r, "brand"), seg = get(r, "seg") || "desktop";
+      if (!/^[a-z0-9-]+$/.test(id) || !name || !brand) { console.warn(`! data/catalog/${f} line ${n + 2}: needs id, name and brand; skipped`); return; }
+      const specs = {}; const put = (k, v) => { if (v !== null && v !== "") specs[k] = v; };
+      put("chip", get(r, "chip")); put("process", get(r, "process")); put("transistors", num(get(r, "transistors"))); put("die", num(get(r, "die")));
+      const cores = get(r, "cores"), cm = cores.match(/^([\d,]+)\s+CUDA cores?$/i), sm = cores.match(/^([\d,]+)\s+stream processors?$/i);
+      if (cm) put("cuda", num(cm[1])); else if (sm) put("sp", num(sm[1])); else put("config", cores);
+      put("base", num(get(r, "base"))); put("boost", num(get(r, "boost")));
+      const mem = get(r, "mem"), mg = mem.match(/^([\d.]+)\s*GB$/i); put("mem", mg ? Number(mg[1]) : mem);
+      put("memType", get(r, "memType")); put("bus", num(get(r, "bus"))); put("bw", num(get(r, "bw"))); put("power", num(get(r, "power"))); put("pcie", get(r, "pcie"));
+      const keys = get(r, "sources").split(";").map((x) => x.trim()).filter(Boolean).map((x) => { const [t, u] = x.split("|").map((y) => y.trim()); if (!u) return null; const k = "cat-" + require("crypto").createHash("md5").update(u).digest("hex").slice(0, 10); sources[k] = { t: t || u, u }; return k; }).filter(Boolean);
+      const launch = get(r, "launch");
+      rows.push({ id, name, brand, seg, series: get(r, "series") || name, arch: get(r, "arch") || "", status: get(r, "status") || "legacy", launch: launch || "", msrp: num(get(r, "msrp")), specs, summary: get(r, "summary"), sources: keys, catalog: true });
+    });
+  }
+  return { rows, sources };
+}
+const CATALOG = loadCatalog(path.join(ROOT, "data", "catalog"));
+const CATALOG_JS = `(function(){var D=window.GPU_ATLAS;if(!D)return;var have={};D.list.forEach(function(g){have[g.id]=1});var S=${JSON.stringify(CATALOG.sources).replace(/</g, "\\u003c")};for(var k in S)D.SOURCES[k]=S[k];${JSON.stringify(CATALOG.rows).replace(/</g, "\\u003c")}.forEach(function(g){if(!have[g.id]){have[g.id]=1;D.list.push(g)}});})();\n`;
+vm.runInContext(CATALOG_JS, ctx, { filename: "data-catalog.js" });
+if (CATALOG.rows.length) console.log(`GPU catalogue: ${CATALOG.rows.length} row(s) from data/catalog`);
 const D = ctx.window.GPU_ATLAS;
 const S = ctx.window.GPU_SHARED.make(D);
 if (OWN_PRICES) { const unknown = [...new Set(OWN_PRICES.snapshots.flatMap((x) => Object.keys(x.prices)))].filter((id) => !D.list.some((g) => g.id === id)); if (unknown.length) console.warn(`! data/india-prices.csv: unknown card id(s) ${unknown.join(", ")}; use the id from the card's URL (/gpu/<id>/)`); }
@@ -111,7 +141,7 @@ function footerHtml(p, app = false) {
         <p>Independent GPU reference: specifications with a source for every number, prices by country, and tools that help you choose.</p></div>
       <div class="f-col"><h2>Explore</h2>${L(app ? "#database" : dir(p) || "./", "GPU database")}${L(dir(`${p}gpu-finder/`), "GPU finder")}${L(app ? "#compare" : `${dir(p)}#compare`, "Compare tool")}${L(dir(`${p}compare/`), "Head-to-heads")}${L(dir(`${p}ai-checker/`), "AI model checker")}${L(dir(`${p}architectures/`), "Architectures")}${L(dir(`${p}glossary/`), "Glossary")}</div>
       <div class="f-col"><h2>Brands</h2>${BRANDS.map((b) => L(dir(`${p}brands/${brandSlug(b)}/`), b)).join("")}</div>
-      <div class="f-col"><h2>Guides</h2>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}best-gpu-under/`), "Quick answers: budget & AI")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(dir(`${p}gpu-price-ranking/`), "GPU price rankings")}${L(dir(`${p}gpu-prices-by-country/`), "GPU prices by country")}${L(dir(`${p}india-vs-world/`), "GPU prices: India vs world")}${L(dir(`${p}news/`), "GPU news")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
+      <div class="f-col"><h2>Guides</h2>${L(dir(`${p}best-gpu-india/`), "Best GPU by budget (India)")}${L(dir(`${p}best-gpu-under/`), "Quick answers: budget & AI")}${L(dir(`${p}laptop-gpus/`), "Laptop GPUs")}${L(dir(`${p}price-drops/`), "India price tracker")}${L(dir(`${p}gpu-price-ranking/`), "GPU price rankings")}${L(dir(`${p}gpu-prices-by-country/`), "GPU prices by country")}${L(dir(`${p}india-vs-world/`), "GPU prices: India vs world")}${L(dir(`${p}all-gpus/`), "Every GPU (A–Z by brand)")}${L(dir(`${p}news/`), "GPU news")}${L(g("how-much-vram-do-i-need"), "How much VRAM?")}${L(g("vram-for-local-llms"), "VRAM for local AI")}${L(g("launch-price-vs-street-price-2026"), "Launch vs street prices")}${L(dir(`${p}guides/`), "All guides")}</div>
       <div class="f-col"><h2>GPU Atlas</h2>${L(dir(`${p}about/`), "About")}${L(`mailto:${D.CONTACT}`, "Contact")}${L(dir(`${p}privacy/`), "Privacy")}${L(dir(`${p}terms/`), "Terms")}</div>
     </div>
     <div class="container footer-base"><span>© ${BUILD_DATE.slice(0, 4)} GPU Atlas · Data updated ${esc(D.updated)}</span><span id="gcViews" class="gc-views" hidden></span><span>Not affiliated with NVIDIA, AMD, Intel or Apple. Product names are trademarks of their owners.</span></div>${D.GOATCOUNTER ? `
@@ -1294,6 +1324,25 @@ function newsFeed() {
   const items = NEWS.slice(0, 30).map((n) => `  <item>\n    <title>${xml(n.title)}</title>\n    <link>${NEWS_URL}${n.slug}/</link>\n    <guid isPermaLink="true">${NEWS_URL}${n.slug}/</guid>\n    <pubDate>${new Date(n.date + "T06:00:00Z").toUTCString()}</pubDate>\n    <dc:creator>${xml(n.author)}</dc:creator>\n    <description>${xml(n.summary || "")}</description>\n  </item>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">\n<channel>\n  <title>GPU Atlas: GPU news for Indian buyers</title>\n  <link>${NEWS_URL}</link>\n  <atom:link href="${NEWS_URL}feed.xml" rel="self" type="application/rss+xml"/>\n  <description>GPU launches, prices and policy news that affect graphics card prices in India.</description>\n  <language>en-in</language>\n${items}\n</channel>\n</rss>\n`;
 }
+
+// ---------- Every GPU in the database, by brand and year ----------
+function allGpusPage() {
+  const depth = 1, p = up(depth);
+  const yr = (g) => { const m = String(g.launch || "").match(/(19|20)\d\d/); return m ? m[0] : "Unknown"; };
+  const rows = LIST.map((g) => ({ id: g.id, n: g.name, b: g.brand, y: yr(g), s: D.SEGMENTS[g.seg] || g.seg, m: memText(g) || "", st: D.STATUS[g.status] || g.status }));
+  const brands = [...new Set(rows.map((r) => r.b))].sort();
+  const segs = [...new Set(rows.map((r) => r.s))];
+  const byBrand = brands.map((b) => { const list = rows.filter((r) => r.b === b).sort((x, y) => (y.y > x.y ? 1 : y.y < x.y ? -1 : x.n.localeCompare(y.n)));
+    return `<section class="section ag-brand" data-brand="${esc(b)}"><h2>${esc(b)} <span class="sub">${list.length} GPUs</span></h2><ul class="ag-list">${list.map((r) => `<li data-q="${esc((r.n + " " + r.y + " " + r.s).toLowerCase())}" data-seg="${esc(r.s)}"><a href="${p}gpu/${r.id}/${SUF}"><b>${esc(r.n)}</b><span>${esc(r.y)} · ${esc(r.s)}${r.m ? ` · ${esc(r.m)}` : ""}</span></a></li>`).join("")}</ul></section>`; }).join("");
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${dir(p) || "./"}">Home</a></nav>
+    <div class="page-head"><h1>Every GPU in GPU Atlas</h1><p class="lead">${LIST.length} graphics processors from ${brands.length} makers, each with a full spec sheet and its sources. We add more every day, working back to the first 3D cards of the 1990s.</p></div>
+    <div class="toolbar"><input class="field search" type="search" id="agQ" placeholder="Search, like GTX 980 or 2008" aria-label="Search GPUs"><select class="field" id="agSeg" aria-label="Type"><option value="">All types</option>${segs.map((x) => `<option>${esc(x)}</option>`).join("")}</select><span class="spacer"></span><span class="result-count" id="agN"></span></div>
+    ${byBrand}
+    <script>(function(){var q=document.getElementById("agQ"),sg=document.getElementById("agSeg"),n=document.getElementById("agN"),items=[].slice.call(document.querySelectorAll(".ag-list li")),secs=[].slice.call(document.querySelectorAll(".ag-brand"));
+      function run(){var t=q.value.trim().toLowerCase(),s=sg.value,c=0;items.forEach(function(li){var ok=(!t||li.getAttribute("data-q").indexOf(t)>=0)&&(!s||li.getAttribute("data-seg")===s);li.hidden=!ok;if(ok)c++});secs.forEach(function(x){x.hidden=!x.querySelector("li:not([hidden])")});n.textContent=c+" GPUs";}
+      q.addEventListener("input",run);sg.addEventListener("change",run);run();})();</script>`;
+  return layout({ title: `Every GPU: ${LIST.length} graphics cards and chips with full specs — GPU Atlas`, desc: `A list of ${LIST.length} GPUs from ${brands.join(", ")}, by brand and year, each linked to a full spec sheet with sources.`, canonical: `${SITE}/all-gpus/`, depth, body, active: "database" });
+}
 function countryOgSvg() {
   const X = countryData(); const list = X.rows.slice().sort((a, b) => a.index - b.index);
   const max = Math.max(...list.map((r) => r.index));
@@ -1524,7 +1573,7 @@ function renderPngs() {
   fs.mkdirSync(path.join(OUT, "og"), { recursive: true });
   fs.writeFileSync(path.join(OUT, "og", "default.png"), render(defaultSvg()));
   let n = 0;
-  for (const g of LIST) { fs.writeFileSync(path.join(OUT, "og", `${g.id}.png`), render(ogSvg(g))); n++; }
+  for (const g of LIST.filter((x) => !x.catalog)) { fs.writeFileSync(path.join(OUT, "og", `${g.id}.png`), render(ogSvg(g))); n++; }
   fs.writeFileSync(path.join(OUT, "og", "ai-checker.png"), render(aiOgSvg())); n++;
   if (IN_NOW) { fs.writeFileSync(path.join(OUT, "og", "gpu-price-ranking.png"), render(rankingOgSvg())); n++; }
   if (D.COUNTRY_PRICES) { fs.writeFileSync(path.join(OUT, "og", "gpu-prices-by-country.png"), render(countryOgSvg())); n++; }
@@ -1749,6 +1798,7 @@ function legalPage(kind) {
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 copyDir(path.join(ROOT, "assets"), path.join(OUT, "assets"));
+fs.writeFileSync(path.join(OUT, "assets", "data-catalog.js"), CATALOG_JS);
 // The browser loads the same price checks the build used (empty file when there are none).
 fs.writeFileSync(path.join(OUT, "assets", "data-prices.js"), `window.GPU_ATLAS_OWN_PRICES=${OWN_PRICES ? JSON.stringify(OWN_PRICES).replace(/</g, "\\u003c") : "null"};\n`);
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
@@ -1770,6 +1820,7 @@ write("laptop-gpus/index.html", laptopPage());
 write("ai-checker/index.html", aiCheckerPage());
 if (IN_NOW) write("gpu-price-ranking/index.html", rankingPage());
 if (D.COUNTRY_PRICES) write("gpu-prices-by-country/index.html", countryPage());
+write("all-gpus/index.html", allGpusPage());
 { const wv = worldPage(); if (wv) { write("india-vs-world/index.html", wv); write("buy-abroad/index.html", movedPage(`${SITE}/india-vs-world/`)); } }
 if (NEWS.length && fs.existsSync(path.join(NEWS_DIR, "img"))) {
   copyDir(path.join(NEWS_DIR, "img"), path.join(OUT, "news", "img"));
@@ -1803,6 +1854,7 @@ const urls = [
   { loc: `${SITE}/ai-checker/`, lastmod: BUILD_DATE, pr: "0.9" },
   { loc: `${SITE}/gpu-price-ranking/`, lastmod: BUILD_DATE, pr: "0.9" },
   ...(D.COUNTRY_PRICES ? [{ loc: `${SITE}/gpu-prices-by-country/`, lastmod: D.COUNTRY_PRICES.checked, pr: "0.8" }] : []),
+  { loc: `${SITE}/all-gpus/`, lastmod: BUILD_DATE, pr: "0.8" },
   ...(D.COUNTRY_PRICES && IN_NOW ? [{ loc: `${SITE}/india-vs-world/`, lastmod: IN_NOW.checked, pr: "0.8" }] : []),
   ...(NEWS.length ? [{ loc: NEWS_URL, lastmod: NEWS[0].date, pr: "0.7" }, ...NEWS.map((n) => ({ loc: `${NEWS_URL}${n.slug}/`, lastmod: n.date, pr: "0.6" }))] : []),
   ...(IN_NOW ? [{ loc: `${SITE}/best-gpu-under/`, lastmod: IN_NOW.checked, pr: "0.8" }, ...BUDGET_PAGES.map((b) => ({ loc: BUDGET_URL(b), lastmod: IN_NOW.checked, pr: "0.9" })), ...AI_MODELS.map((m) => ({ loc: AI_URL(m[0]), lastmod: IN_NOW.checked, pr: "0.8" })), { loc: BEST_URL, lastmod: IN_NOW.checked, pr: "0.9" }, { loc: DROPS_URL, lastmod: IN_NOW.checked, pr: "0.8" }] : []),
