@@ -4,7 +4,7 @@ Each daily run takes the FIRST unticked batch, researches it, writes `data/catal
 Format and rules: see `data/catalog/README.md`.
 
 - [x] 01 nvidia-1997-2002.csv — NVIDIA desktop: RIVA 128/ZX, RIVA TNT, TNT2 (Ultra, M64, Vanta), GeForce 256 (SDR/DDR), GeForce2 (MX/MX 200/MX 400/GTS/Pro/Ti/Ultra), GeForce3 (base/Ti 200/Ti 500), GeForce4 MX (420/440/440-8x/460/4000), GeForce4 Ti (4200/4200-8x/4400/4600/4800/4800 SE) (2026-12-18, 32 rows)
-- [ ] 02 nvidia-2003-2006.csv — NVIDIA desktop: GeForce FX 5000 series, GeForce 6 series, GeForce 7 series
+- [x] 02 nvidia-2003-2006.csv — NVIDIA desktop: GeForce FX 5000 series, GeForce 6 series, GeForce 7 series (2026-12-19, 64 rows)
 - [ ] 03 nvidia-2006-2009.csv — NVIDIA desktop: GeForce 8, GeForce 9, GeForce 200 series
 - [ ] 04 nvidia-2010-2013.csv — NVIDIA desktop: GeForce 400, 500, 600 series
 - [ ] 05 nvidia-2013-2016.csv — NVIDIA desktop: GeForce 700, GTX TITAN family (Kepler/Maxwell), GeForce 900
