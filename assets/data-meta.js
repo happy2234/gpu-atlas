@@ -214,6 +214,22 @@
       "arc-b580": { v: 37895, d: "2026-12-12", s: "arc-b580", note: "Out of stock at this price", oos: true },
       "arc-b570": { v: 39990, d: "2026-11-29", s: "arc-b570" },
       "rx-7600": { v: 39999, d: "2026-12-13", s: "radeon-rx-7600" }
+    } },
+    { checked: "2026-12-21", prices: {
+      "rtx-5090": { v: 899999, d: "2026-12-20", s: "geforce-rtx-5090", note: "Listings vary widely; check the retailer" },
+      "rtx-5080": { v: 233809, d: "2026-12-20", s: "geforce-rtx-5080" },
+      "rtx-5070-ti": { v: 154000, d: "2026-12-20", s: "geforce-rtx-5070-ti", note: "Vedant Computers listing; other in-stock cards from ₹1,78,000" },
+      "rtx-5070": { v: 102909, d: "2026-12-20", s: "geforce-rtx-5070" },
+      "rtx-5060-ti": { v: 44767, d: "2026-12-21", s: "geforce-rtx-5060-ti-16gb", note: "Amazon listing; check the seller. Other in-stock cards from ₹1,04,750." },
+      "rtx-5060": { v: 55900, d: "2026-12-21", s: "geforce-rtx-5060" },
+      "rtx-5050": { v: 49000, d: "2026-12-20", s: "geforce-rtx-5050" },
+      "rx-9070-xt": { v: 107500, d: "2026-12-21", s: "radeon-rx-9070-xt" },
+      "rx-9070": { v: 89900, d: "2026-12-20", s: "radeon-rx-9070" },
+      "rx-9070-gre": { v: 69950, d: "2026-12-20", s: "radeon-rx-9070-gre", note: "Stock was patchy; in stock from ₹79,800" },
+      "rx-9060-xt": { v: 56319, d: "2026-12-20", s: "radeon-rx-9060-xt-16gb" },
+      "arc-b580": { v: 37895, d: "2026-12-16", s: "arc-b580", note: "Out of stock; no in-stock listing found", oos: true },
+      "arc-b570": { v: 39990, d: "2026-11-29", s: "arc-b570" },
+      "rx-7600": { v: 39999, d: "2026-12-13", s: "radeon-rx-7600" }
     } }
   ];
   // ---------- Your own price checks (data/india-prices.csv, loaded as window.GPU_ATLAS_OWN_PRICES by the build) ----------
@@ -434,7 +450,7 @@
   };
   Object.entries(REVIEWS).forEach(([id, list]) => edit(id, (g) => { g.reviews = list; }));
 
-  D.updated = "14 December 2026";
+  D.updated = "21 December 2026";
   D.REPO = "https://github.com/happy2234/gpu-atlas";
   D.CONTACT = "gaurav@gpuatlas.in";
 })();
