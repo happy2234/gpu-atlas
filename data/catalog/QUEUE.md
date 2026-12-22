@@ -7,7 +7,7 @@ Format and rules: see `data/catalog/README.md`.
 - [x] 02 nvidia-2003-2006.csv — NVIDIA desktop: GeForce FX 5000 series, GeForce 6 series, GeForce 7 series (2026-12-19, 64 rows)
 - [x] 03 nvidia-2006-2009.csv — NVIDIA desktop: GeForce 8, GeForce 9, GeForce 200 series (2026-12-20, 34 rows)
 - [x] 04 nvidia-2010-2013.csv — NVIDIA desktop: GeForce 400, 500, 600 series (2026-12-21, 32 rows)
-- [ ] 05 nvidia-2013-2016.csv — NVIDIA desktop: GeForce 700, GTX TITAN family (Kepler/Maxwell), GeForce 900
+- [x] 05 nvidia-2013-2016.csv — NVIDIA desktop: GeForce 700, GTX TITAN family (Kepler/Maxwell), GeForce 900 (2026-12-22, 21 rows)
 - [ ] 06 nvidia-laptop.csv — NVIDIA laptop: GeForce Go, 8M–900M, GTX 10 mobile, MX 100–500, GTX 16 mobile, RTX 20 laptop gaps
 - [ ] 07 nvidia-quadro.csv — NVIDIA workstation: Quadro (FX, NVS, Kepler/Maxwell/Pascal/Turing), RTX A-series (Ampere) gaps
 - [ ] 08 nvidia-datacenter.csv — NVIDIA data center: Tesla C/M/K/P/V/T4, A-series (A2/A10/A16/A30/A40/A100), H/L-series gaps
