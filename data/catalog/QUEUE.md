@@ -20,7 +20,7 @@ Format and rules: see `data/catalog/README.md`.
 - [x] 15 intel.csv — Intel: i740, Larrabee-era notes excluded, Arc A/B gaps, Data Center GPU Flex/Max, Gaudi excluded (2026-12-24, 22 rows)
 - [x] 16 intel-integrated.csv — Intel integrated (seg integrated): GMA, HD Graphics, UHD, Iris/Iris Pro/Iris Xe, Arc integrated (2026-12-24, 70 rows)
 - [x] 17 amd-integrated.csv — AMD integrated (seg integrated): Radeon HD APU graphics, Vega 3–11, 610M–890M, Radeon 8060S (2026-12-24, 58 rows)
-- [ ] 18 classic.csv — Pre-2000 classics (seg classic): 3dfx Voodoo family, Matrox, S3, Rendition, 3Dlabs, PowerVR PCX, Trident, Cirrus Logic
+- [x] 18 classic.csv — Pre-2000 classics (seg classic): 3dfx Voodoo family, Matrox, S3, Rendition, 3Dlabs, PowerVR PCX, Trident, Cirrus Logic (2026-12-24, 61 rows)
 - [ ] 19 apple.csv — Apple (seg mobile): A-series GPUs; M-series gaps (seg systems)
 - [ ] 20 qualcomm.csv — Qualcomm Adreno (seg mobile)
 - [ ] 21 arm-mobile.csv — Arm Mali/Immortalis, Imagination PowerVR mobile, Samsung Xclipse (seg mobile)
