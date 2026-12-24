@@ -14,7 +14,7 @@ Format and rules: see `data/catalog/README.md`.
 - [x] 09 ati-1985-2002.csv — ATI: Mach, 3D Rage family, Rage 128, Radeon 7000/7200/7500, 8500, 9000–9800 series (2026-12-24, 44 rows)
 - [x] 10 ati-2003-2008.csv — ATI/AMD: Radeon X300–X850, X1000 series, HD 2000, HD 3000, HD 4000 series (2026-12-24, 70 rows)
 - [x] 11 amd-2009-2014.csv — AMD: Radeon HD 5000, 6000, 7000, R5/R7/R9 200 series (2026-12-24, 49 rows)
-- [ ] 12 amd-2015-2019.csv — AMD: R9 300/Fury/Nano, RX 400, RX 500, Vega 56/64, Radeon VII, RX 5000 gaps
+- [x] 12 amd-2015-2019.csv — AMD: R9 300/Fury/Nano, RX 400, RX 500, Vega 56/64, Radeon VII, RX 5000 gaps (2026-12-24, 25 rows)
 - [ ] 13 amd-laptop-pro.csv — AMD: Mobility Radeon/Radeon HD M/RX M laptop GPUs, FireGL/FirePro/Radeon Pro workstation
 - [ ] 14 amd-datacenter.csv — AMD: FirePro S, Radeon Instinct MI6/MI8/MI25/MI50/MI60, Instinct MI100/MI200 gaps
 - [x] 15 intel.csv — Intel: i740, Larrabee-era notes excluded, Arc A/B gaps, Data Center GPU Flex/Max, Gaudi excluded (2026-12-24, 22 rows)
