@@ -16,7 +16,7 @@ Format and rules: see `data/catalog/README.md`.
 - [x] 11 amd-2009-2014.csv — AMD: Radeon HD 5000, 6000, 7000, R5/R7/R9 200 series (2026-12-24, 49 rows)
 - [x] 12 amd-2015-2019.csv — AMD: R9 300/Fury/Nano, RX 400, RX 500, Vega 56/64, Radeon VII, RX 5000 gaps (2026-12-24, 25 rows)
 - [x] 13 amd-laptop-pro.csv — AMD: Mobility Radeon/Radeon HD M/RX M laptop GPUs, FireGL/FirePro/Radeon Pro workstation (2026-12-25, 182 rows; +93 gap-fill rows 2026-12-25, 275 total)
-- [ ] 14 amd-datacenter.csv — AMD: FirePro S, Radeon Instinct MI6/MI8/MI25/MI50/MI60, Instinct MI100/MI200 gaps
+- [x] 14 amd-datacenter.csv — AMD: FirePro S, Radeon Instinct MI6/MI8/MI25/MI50/MI60, Instinct MI100/MI200 gaps (2026-12-25, 23 rows)
 - [x] 15 intel.csv — Intel: i740, Larrabee-era notes excluded, Arc A/B gaps, Data Center GPU Flex/Max, Gaudi excluded (2026-12-24, 22 rows)
 - [x] 16 intel-integrated.csv — Intel integrated (seg integrated): GMA, HD Graphics, UHD, Iris/Iris Pro/Iris Xe, Arc integrated (2026-12-24, 70 rows)
 - [x] 17 amd-integrated.csv — AMD integrated (seg integrated): Radeon HD APU graphics, Vega 3–11, 610M–890M, Radeon 8060S (2026-12-24, 58 rows)
