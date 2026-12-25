@@ -23,4 +23,4 @@ Format and rules: see `data/catalog/README.md`.
 - [x] 18 classic.csv — Pre-2000 classics (seg classic): 3dfx Voodoo family, Matrox, S3, Rendition, 3Dlabs, PowerVR PCX, Trident, Cirrus Logic (2026-12-24, 61 rows)
 - [x] 19 apple.csv — Apple (seg mobile): A-series GPUs; M-series gaps (seg systems) (2026-12-24, 27 rows)
 - [x] 20 qualcomm.csv — Qualcomm Adreno (seg mobile) (2026-12-24, 56 rows)
-- [ ] 21 arm-mobile.csv — Arm Mali/Immortalis, Imagination PowerVR mobile, Samsung Xclipse (seg mobile)
+- [x] 21 arm-mobile.csv — Arm Mali/Immortalis, Imagination PowerVR mobile, Samsung Xclipse (seg mobile) (2026-12-25, 96 rows)
